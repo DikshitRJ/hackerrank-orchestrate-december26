@@ -1,11 +1,17 @@
 //! Access to the kickoff dataset.
 //!
-//! Lists the source tables, and from tasks #4 and #5 seeds Postgres and builds cutoff-aware
+//! Lists the source tables and seeds Postgres from them (task #4). Task #5 adds cutoff-aware
 //! case bundles from Postgres or straight from the SQLite files.
 //!
 //! Exports:
 //! - [`SQLITE_SOURCES`]: the SQLite files and the table each one holds.
 //! - [`sqlite_path`]: path of one source file inside the dataset folder.
+//! - [`MEDIA_INDEX_PATH`]: default path of the media index.
+//! - [`read`]: typed tables from SQLite, CSV and the briefs.
+//! - [`seed`]: copies the sources into a Postgres schema.
+
+pub mod read;
+pub mod seed;
 
 use std::path::{Path, PathBuf};
 
@@ -20,6 +26,9 @@ pub const SQLITE_SOURCES: [&str; 8] = [
     "secondary_reports",
     "video_segment_metrics",
 ];
+
+/// Default media index file, relative to the repository root.
+pub const MEDIA_INDEX_PATH: &str = "code/media_index/media_index.sqlite";
 
 /// Returns the path of a SQLite source file.
 ///

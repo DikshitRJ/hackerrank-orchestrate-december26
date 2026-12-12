@@ -9,7 +9,7 @@
 
 ## 2. Data store
 
-- [ ] 2.1 [feat] Implement the `seed` binary that copies every SQLite table, both request CSVs, `sample_output.csv`, the briefs and a media manifest into schema `dataset` with source checksums; verify an integration test compares every row count and a second run changes nothing (importance: 4) (depends: 1.3) <!-- gh:#4 -->
+- [x] 2.1 [feat] Implement the `seed` binary that copies every SQLite table, both request CSVs, `sample_output.csv`, the briefs and a media manifest into schema `dataset` with source checksums; verify an integration test compares every row count and a second run changes nothing (importance: 4) (depends: 1.3) <!-- gh:#4 -->
 - [ ] 2.2 [feat] Implement the `data` crate loaders for Postgres and SQLite and the `CaseBundle` with cutoff visibility flags; verify tests show case_01 bundle completeness and identical bundles from both sources (importance: 4) (depends: 2.1) <!-- gh:#5 -->
 
 ## 3. Engine
