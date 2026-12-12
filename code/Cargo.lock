@@ -889,7 +889,13 @@ dependencies = [
  "anyhow",
  "ca-core",
  "ca-output",
+ "ca-store",
  "clap",
+ "csv",
+ "regex",
+ "serde",
+ "serde_json",
+ "sqlx",
  "tokio",
  "tracing",
 ]

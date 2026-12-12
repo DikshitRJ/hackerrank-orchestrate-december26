@@ -64,3 +64,21 @@ flowchart LR
     Q & T --> G{"ci gate"}
     G -->|both pass| OK["green tick"]
 ```
+
+## Evaluator
+
+Run the sample gate from the repository root.
+
+```sh
+cargo run --manifest-path code/Cargo.toml -p ca-eval --bin evaluate -- \
+  --samples --output dataset/sample_output.csv --report /tmp/sample-evaluation.md
+```
+
+The integration tests check the 37 reference verdicts and reject an injected budget error. The scored run needs a seeded Postgres database.
+
+```sh
+cargo run --manifest-path code/Cargo.toml -p ca-eval --bin evaluate -- \
+  --output output.csv --traces code/traces
+```
+
+Read `code/evaluation/evaluation.md` for the findings. The report includes one verdict per expected request, including missing output rows. Use `--run-id` to record the findings under a specific run.
