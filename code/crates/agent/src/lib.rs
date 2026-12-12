@@ -5,6 +5,7 @@
 //! or record ID that is not in the fact pack, and templates replace rejected drafts.
 //!
 //! Exports:
+//! - [`adversarial`]: LLM review of sampled cases against the engine plan.
 //! - [`run`]: [`run::plan_case`] and [`run::Models`].
 //! - [`facts`]: engine analysis and the fact pack.
 //! - [`row`]: deterministic output parts and templates.
@@ -14,6 +15,7 @@
 //! - [`validate`]: number and ID checks.
 //! - [`recordings`]: file recordings of decision-model replies.
 
+pub mod adversarial;
 pub mod constraints;
 pub mod facts;
 pub mod llm;
