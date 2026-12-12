@@ -66,6 +66,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: code
+      - name: Install ffmpeg (media index tests)
+        working-directory: .
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
       - name: Tests
         run: cargo test --workspace --locked
       - name: Compose pipeline configuration
