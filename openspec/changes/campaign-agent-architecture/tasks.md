@@ -37,7 +37,7 @@
 
 ## 7. Output and narrative
 
-- [ ] 7.1 [feat] Implement the `output` crate with contract types that follow sample conventions, the CSV writer and a Rust contract checker; verify `sample_output.csv` parses and re-serialises unchanged (importance: 4) (depends: 1.1) <!-- gh:#17 -->
+- [x] 7.1 [feat] Implement the `output` crate with contract types that follow sample conventions, the CSV writer and a Rust contract checker; verify `sample_output.csv` parses and re-serialises unchanged (importance: 4) (depends: 1.1) <!-- gh:#17 -->
 - [ ] 7.2 [feat] Implement the fact pack, the rig narrative writer, number, citation and sub-question validators, and template fallback; verify an invented number is rejected and the template output passes the contract check (importance: 4) (depends: 3.4, 6.1, 7.1) <!-- gh:#18 -->
 - [ ] 7.3 [feat] Implement the `campaign-agent` binary with the per-campaign loop, concurrency limits, and live and replay modes; verify the sample run writes 37 contract-valid rows and two replay runs are byte-identical (importance: 5) (depends: 3.3, 3.4, 4.3, 5.2, 6.2, 7.2) <!-- gh:#19 -->
 
