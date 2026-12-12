@@ -1,12 +1,12 @@
 //! The published output contract for `output.csv`.
-//!
-//! Holds the column header and, from task #17, the typed JSON column records and the CSV writer.
-//!
-//! Exports:
-//! - [`HEADER`]: the eight output columns in order.
-//! - [`read_header`]: reads the header row of a CSV file.
+//! Exposes typed records, CSV I/O, and a contract checker.
 
 use std::path::Path;
+mod contract_csv;
+mod types;
+
+pub use contract_csv::{OutputRow, check_contract, check_generated_contract, read_csv, write_csv};
+pub use types::*;
 
 /// Output columns, in the order the contract and `dataset/output.csv` give them.
 pub const HEADER: [&str; 8] = [
