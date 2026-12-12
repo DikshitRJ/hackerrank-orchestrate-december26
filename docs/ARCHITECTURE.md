@@ -169,7 +169,7 @@ erDiagram
     }
 ```
 
-Run, eval and cache schemas (written by the agent and the evaluator):
+Run, eval and cache schemas (written by the agent and the evaluator). `seed` creates them through the `ca-store` migrations. The table `cache_responses` is `cache.model_responses`. Replay mode reads it and fails on a miss:
 
 ```mermaid
 erDiagram
@@ -180,33 +180,46 @@ erDiagram
     run_model_calls }o--|| cache_responses : "request_hash"
     run_runs ||--o{ eval_verdicts : "run_id"
     run_runs {
-        uuid run_id PK
-        text code_version
-        jsonb config
+        bigint run_id PK
         text mode "live or replay"
+        jsonb model_config "no keys"
+        text git_commit
+    }
+    run_cases {
+        text case_id
+        text status "running, done, failed"
+        text error
     }
     run_decisions {
-        text item
-        text tier "rule, laya, llm"
-        text answer
-        real confidence
+        int seq
+        text kind
+        jsonb payload "tier, answer, confidence"
+    }
+    run_tool_calls {
+        text tool
+        jsonb input
+        jsonb output
+        bigint ms
     }
     run_model_calls {
         text provider
         text model
         int input_tokens
         int output_tokens
+        text purpose
         text request_hash
+        bool cached
     }
     cache_responses {
         text request_hash PK
-        jsonb response
+        jsonb request
+        bytea response_bytes
     }
     eval_verdicts {
         text case_id
-        text area "evidence, reasoning, decision"
         text verdict "PASS, WARN, FAIL"
-        text reasons
+        text reason
+        jsonb checks
     }
 ```
 

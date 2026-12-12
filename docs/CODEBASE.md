@@ -49,6 +49,7 @@ flowchart LR
     agent --> engine & decide & media & store & output
     engine --> spec & data
     eval --> output & store
+    data --> store
     data & media & decide & spec & store & output --> core
 ```
 
@@ -95,7 +96,8 @@ Run them from the repository root, so the default paths (`dataset/`, `output.csv
 - `code/crates/output/src/lib.rs`, `tests/contract_header.rs`
 - `code/crates/agent/src/{lib,llm}.rs`, `src/bin/campaign-agent.rs`
 - `code/crates/media/src/bin/build-media-index.rs`, `code/crates/eval/src/bin/evaluate.rs`
-- `code/crates/{spec,engine,store}/src/lib.rs`: crate roots, filled by later tasks
+- `code/crates/store/src/{lib,log,cache}.rs`, `migrations/`, `tests/store.rs`: run log and replay cache
+- `code/crates/{spec,engine}/src/lib.rs`: crate roots, filled by later tasks
 - `code/docker/Dockerfile`, `code/docker/postgres/initdb/01-schemas-and-roles.sh`
 - `docker-compose.yml`, `.env.example`, `.github/workflows/ci.yml`
 <!-- AUTO-STRUCTURE:end -->
