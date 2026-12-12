@@ -44,7 +44,7 @@
 ## 8. Evaluation
 
 - [x] 8.1 [feat] Implement the `evaluate` binary with independent SQL recompute, Evidence, Reasoning and Decision checks, sample conformance, pair consistency and `evaluation/evaluation.md`; verify an injected faulty plan gets FAIL and a full run gives 500 verdicts (importance: 4) (depends: 2.1, 6.1, 7.1) <!-- gh:#20 -->
-- [ ] 8.2 [test] Add the adversarial review harness that has an LLM solve sampled scored cases per template from raw dumps and reports disagreements with the engine; verify it writes a diff report for at least two cases per template (importance: 3) (depends: 7.3) <!-- gh:#21 -->
+- [x] 8.2 [test] Add the adversarial review harness that has an LLM solve sampled scored cases per template from raw dumps and reports disagreements with the engine; verify it writes a diff report for at least two cases per template (importance: 3) (depends: 7.3) <!-- gh:#21 -->
 
 ## 9. Integration and delivery
 
