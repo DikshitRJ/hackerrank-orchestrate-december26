@@ -8,6 +8,7 @@
 
 use crate::facts::CaseFacts;
 use crate::llm::{Llm, ModelCall, json_object};
+use crate::recordings::FileDecisionCache;
 use ca_decide::{Answer, DecisionClient, Question};
 use ca_spec::{CaseSpec, Exclusion, Fact};
 use serde::Deserialize;
@@ -117,7 +118,7 @@ pub struct CascadeLog {
 pub async fn resolve(
     f: &CaseFacts,
     spec: &mut CaseSpec,
-    laya: Option<&DecisionClient>,
+    laya: Option<&DecisionClient<FileDecisionCache>>,
     llm: Option<&Llm>,
 ) -> (Vec<ModelCall>, CascadeLog) {
     let mut calls = Vec::new();

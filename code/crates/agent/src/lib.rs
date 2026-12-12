@@ -12,11 +12,13 @@
 //! - [`constraints`]: the rules, Laya and LLM cascade.
 //! - [`llm`]: rig client, response cache and usage records.
 //! - [`validate`]: number and ID checks.
+//! - [`recordings`]: file recordings of decision-model replies.
 
 pub mod constraints;
 pub mod facts;
 pub mod llm;
 pub mod narrative;
+pub mod recordings;
 pub mod row;
 pub mod run;
 pub mod validate;
