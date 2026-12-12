@@ -3,9 +3,9 @@
 
 ## 1. Foundation
 
-- [ ] 1.1 [build] Create the `code/` Cargo workspace with the crates from design D2, rust-toolchain, rustfmt and clippy config, and remove the Python starter stubs; verify `cargo build --workspace` and `cargo clippy --workspace -- -D warnings` pass (importance: 2) <!-- gh:#1 -->
-- [ ] 1.2 [ci] Add a GitHub Actions workflow on all branches with phase 1 (fmt, clippy, build) and phase 2 (tests with a Postgres service); verify both jobs go green on the PR (importance: 2) (depends: 1.1) <!-- gh:#2 -->
-- [ ] 1.3 [build] Add `docker-compose.yml` with the `postgres` service (named volume, health check, agent and evaluator roles) and a multi-stage Rust Dockerfile; verify `docker compose up postgres` turns healthy and both roles exist (importance: 3) (depends: 1.1) <!-- gh:#3 -->
+- [x] 1.1 [build] Create the `code/` Cargo workspace with the crates from design D2, rust-toolchain, rustfmt and clippy config, and remove the Python starter stubs; verify `cargo build --workspace` and `cargo clippy --workspace -- -D warnings` pass (importance: 2) <!-- gh:#1 -->
+- [x] 1.2 [ci] Add a GitHub Actions workflow on all branches with phase 1 (fmt, clippy, build) and phase 2 (tests with a Postgres service); verify both jobs go green on the PR (importance: 2) (depends: 1.1) <!-- gh:#2 -->
+- [x] 1.3 [build] Add `docker-compose.yml` with the `postgres` service (named volume, health check, agent and evaluator roles) and a multi-stage Rust Dockerfile; verify `docker compose up postgres` turns healthy and both roles exist (importance: 3) (depends: 1.1) <!-- gh:#3 -->
 
 ## 2. Data store
 

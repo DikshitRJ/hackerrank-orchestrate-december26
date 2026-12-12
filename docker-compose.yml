@@ -1,0 +1,102 @@
+# Docker Compose stack for the campaign agent.
+# Default: postgres, seed, agent, evaluate. Profile "index": media indexer.
+# Profile "local-models": an Ollama container (otherwise the host Ollama is used).
+# Values come from .env (copy .env.example); every value has a local default.
+# Containers use the COMPOSE_*_BASE_URL variables, because localhost inside a container is the container.
+name: campaign-agent
+
+x-app: &app
+  build:
+    context: ./code
+    dockerfile: docker/Dockerfile
+  image: campaign-agent:dev
+  working_dir: /work
+  volumes:
+    - .:/work
+  env_file:
+    - path: .env
+      required: false
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-campaign}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-campaign}
+      POSTGRES_DB: ${POSTGRES_DB:-campaign}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-agent}
+      EVAL_DB_PASSWORD: ${EVAL_DB_PASSWORD:-eval}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./code/docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  seed:
+    <<: *app
+    command: ["seed"]
+    environment:
+      DATASET_DIR: /work/dataset
+      DATABASE_URL: postgres://${POSTGRES_USER:-campaign}:${POSTGRES_PASSWORD:-campaign}@postgres:5432/${POSTGRES_DB:-campaign}
+
+  agent:
+    <<: *app
+    command: ["campaign-agent", "--requests", "dataset/marketing_requests.csv", "--output", "output.csv"]
+    environment:
+      DATASET_DIR: /work/dataset
+      DATABASE_URL: postgres://campaign_agent:${AGENT_DB_PASSWORD:-agent}@postgres:5432/${POSTGRES_DB:-campaign}
+      OPENAI_BASE_URL: ${COMPOSE_OPENAI_BASE_URL:-http://host.docker.internal:11434/v1}
+      DECISION_BASE_URL: ${COMPOSE_DECISION_BASE_URL:-http://host.docker.internal:11434/v1}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+
+  evaluate:
+    <<: *app
+    command: ["evaluate", "--output", "output.csv", "--report", "code/evaluation/evaluation.md"]
+    environment:
+      DATASET_DIR: /work/dataset
+      DATABASE_URL: postgres://campaign_eval:${EVAL_DB_PASSWORD:-eval}@postgres:5432/${POSTGRES_DB:-campaign}
+    depends_on:
+      agent:
+        condition: service_completed_successfully
+
+  media-index:
+    <<: *app
+    profiles: ["index"]
+    command: ["build-media-index"]
+    depends_on: []
+    environment:
+      DATASET_DIR: /work/dataset
+      MEDIA_BASE_URL: ${COMPOSE_MEDIA_BASE_URL:-http://host.docker.internal:11434/v1}
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local-models"]
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11435}:11434"
+    volumes:
+      - ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  pgdata:
+  ollama:

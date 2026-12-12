@@ -1,0 +1,5 @@
+# Keep build output and run state out of the Docker build context.
+target/
+traces/
+.cache/
+media_index/frames/
