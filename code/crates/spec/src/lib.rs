@@ -4,7 +4,9 @@
 //! request templates and limit notes; task #12 lets the decision model and the LLM propose facts.
 //!
 //! Exports: [`CaseSpec`], [`Mode`], [`SharedCap`], [`CohortBound`], [`Exclusion`],
-//! [`TestPricing`], [`Fact`].
+//! [`TestPricing`], [`Requirement`], [`Fact`], and [`parse`] (rule parsers).
+
+pub mod parse;
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -59,7 +61,7 @@ pub struct Exclusion {
     pub source: String,
 }
 
-/// Prices of a proposed test, from the request.
+/// Prices and timing of a proposed test, from the request or a signed limit note.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct TestPricing {
     /// Media per arm.
@@ -68,8 +70,41 @@ pub struct TestPricing {
     pub arms: Option<u32>,
     /// One-time fee.
     pub setup_fee_usd: Option<f64>,
-    /// Date both arms must report by.
+    /// Date both arms must report by (ISO).
     pub result_by: Option<String>,
+    /// Date the test slot starts (ISO); day zero.
+    pub slot_date: Option<String>,
+    /// Recipients each arm must book.
+    pub recipients_per_arm: Option<i64>,
+    /// Recipients available per arm in total.
+    pub available_per_arm: Option<i64>,
+    /// Recipients assigned per arm per day.
+    pub per_day: Option<i64>,
+    /// Days after delivery for reports.
+    pub review_days: Option<i64>,
+    /// Source of the terms (`question` or a limit ID).
+    pub source: String,
+}
+
+impl TestPricing {
+    /// Returns arms times media per arm plus the setup fee, if a price is known.
+    pub fn total_cost(&self) -> Option<f64> {
+        self.per_arm_usd
+            .map(|p| p * f64::from(self.arms.unwrap_or(2)) + self.setup_fee_usd.unwrap_or(0.0))
+    }
+}
+
+/// A creative condition an ad must meet to be funded.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Requirement {
+    /// Ads it applies to; empty means every ad in the case.
+    pub ads: Vec<String>,
+    /// Scope it applies to, if limited.
+    pub scope_id: Option<String>,
+    /// The condition text.
+    pub text: String,
+    /// Source record (`question` or a limit ID).
+    pub source: String,
 }
 
 /// One fact taken from the request or a limit note, with where it came from.
@@ -102,6 +137,12 @@ pub struct CaseSpec {
     pub exclusions: Vec<Exclusion>,
     /// Prices of a proposed test.
     pub test_pricing: Option<TestPricing>,
+    /// Creative conditions to check against the media (task #14 turns them into exclusions).
+    pub requirements: Vec<Requirement>,
+    /// Ad for which a follow-up test is allowed only if its cohort has a settled count of zero.
+    pub test_only_if_zero: Option<String>,
+    /// Question sentences no rule consumed (sent to the decision model or the LLM).
+    pub leftovers: Vec<String>,
     /// Facts behind the fields above.
     pub facts: Vec<Fact>,
 }

@@ -10,6 +10,8 @@ publish.workspace = true
 [dependencies]
 ca-core.workspace = true
 serde.workspace = true
+ca-data.workspace = true
+regex.workspace = true
 
 [lints]
 workspace = true

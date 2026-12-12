@@ -907,6 +907,8 @@ name = "ca-spec"
 version = "0.1.0"
 dependencies = [
  "ca-core",
+ "ca-data",
+ "regex",
  "serde",
 ]
 
