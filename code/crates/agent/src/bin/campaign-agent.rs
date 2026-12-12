@@ -33,7 +33,7 @@ struct Args {
     /// Read model responses only from the recordings.
     #[arg(long)]
     replay: bool,
-    /// Rules and templates only: no model calls.
+    /// Skips the LLM tier (narrative templates only). Add `--no-laya` for a run with no model calls.
     #[arg(long)]
     no_llm: bool,
     /// Skip the decision model tier.
@@ -136,16 +136,16 @@ async fn main() -> Result<()> {
         .unwrap_or_else(|| serde_json::json!({"seed": 7}));
     let models = Models {
         llm: (!args.no_llm).then(|| Llm::new(&cfg.llm, cfg.mode, args.cache.clone(), params)),
-        laya: if args.no_llm || args.no_laya {
+        laya: if args.no_laya {
             None
         } else {
-            ca_decide::DecisionClient::new(&cfg.decision, cfg.mode)
-                .ok()
-                .map(|c| {
-                    c.with_cache(ca_agent::recordings::FileDecisionCache::new(
+            Some(
+                ca_decide::DecisionClient::new(&cfg.decision, cfg.mode)
+                    .context("build the decision client")?
+                    .with_cache(ca_agent::recordings::FileDecisionCache::new(
                         args.cache.with_file_name("decide"),
-                    ))
-                })
+                    )),
+            )
         },
     };
     let pool = if args.samples {

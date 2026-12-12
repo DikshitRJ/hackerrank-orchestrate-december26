@@ -53,7 +53,8 @@ Remove `--replay` to call the models. Live runs record every reply in `code/reco
 | `--samples` | Runs the 37 sample requests and compares them with `dataset/sample_output.csv` |
 | `--case case_132` | Runs one case |
 | `--limit 20` | Runs the first 20 cases |
-| `--no-llm`, `--no-laya` | Skips a model tier. The template text and the rules still produce a valid row |
+| `--no-llm` | Skips the LLM. Laya still checks creative requirements, and the narrative uses the template text |
+| `--no-laya` | Skips Laya. With `--no-llm` too, the run makes no model call |
 | `--files` | Reads the SQLite files even when `DATABASE_URL` is set |
 
 ## Configuration

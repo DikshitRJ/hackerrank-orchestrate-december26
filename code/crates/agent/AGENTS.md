@@ -15,7 +15,7 @@
   - The LLM never writes numbers that are not in the fact pack.
   - An LLM exclusion must quote the request or a limit note word for word and name a known ad.
   - Replay mode reads only the cache; a miss falls back to the template.
-- Run: `campaign-agent [--samples] [--no-llm] [--replay] [--case case_N] [--limit N]`. It writes `output.csv`, `code/traces/<case>.json` and `code/traces/usage.json`. Extra request fields come from `LLM_PARAMS_JSON`, for example `{"seed":7,"reasoning_effort":"none","response_format":{"type":"json_object"}}` for local Ollama.
+- Run: `campaign-agent [--samples] [--no-llm] [--no-laya] [--replay] [--case case_N] [--limit N]`. It writes `output.csv`, `code/traces/<case>.json` and `code/traces/usage.json`. Extra request fields come from `LLM_PARAMS_JSON`, for example `{"seed":7,"reasoning_effort":"none","response_format":{"type":"json_object"}}` for local Ollama.
 - Test: `cargo test -p ca-agent` (no model needed).
 
 ## Adversarial review
