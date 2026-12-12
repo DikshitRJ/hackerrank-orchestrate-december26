@@ -179,9 +179,9 @@ impl Config {
             dataset_dir: PathBuf::from(get("DATASET_DIR").unwrap_or_else(|| "dataset".to_owned())),
             database_url: get("DATABASE_URL"),
             mode,
-            llm: endpoint("OPENAI_BASE_URL", "LLM_MODEL", "gemma4", "OPENAI_API_KEY")?,
+            llm: endpoint("OPENAI_BASE_URL", "LLM_MODEL", "gemma4:12b", "OPENAI_API_KEY")?,
             decision: endpoint("DECISION_BASE_URL", "DECISION_MODEL", "laya", "DECISION_API_KEY")?,
-            media: endpoint("MEDIA_BASE_URL", "MEDIA_MODEL", "gemma4", "MEDIA_API_KEY")?,
+            media: endpoint("MEDIA_BASE_URL", "MEDIA_MODEL", "gemma4:12b", "MEDIA_API_KEY")?,
             concurrency,
         })
     }
