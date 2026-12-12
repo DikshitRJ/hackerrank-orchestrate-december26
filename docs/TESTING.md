@@ -48,7 +48,9 @@ Spec deltas: `openspec/changes/campaign-agent-architecture/specs/`.
 | request-constraints | Unfamiliar limit wording, Low Laya confidence (client, batching and threshold only) | `ca-decide/tests/client.rs` |
 | request-constraints | All scenarios end to end | tasks #10 and #12 |
 | creative-analysis | All scenarios | tasks #9 and #14 |
-| run-observability | All scenarios | tasks #15 and #16 |
+| run-observability | Decision trace for a case | `ca-store/tests/store.rs` `logs_a_case_and_reads_it_back` |
+| run-observability | Reproduce the submission (cache) | `ca-store/tests/store.rs` `replay_returns_recorded_bytes_and_fails_on_a_miss` |
+| run-observability | Export traces and usage | task #16 |
 | plan-evaluation | All scenarios | task #20 |
 
 Each task adds its rows here when it lands.
