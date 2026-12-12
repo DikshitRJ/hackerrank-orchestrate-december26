@@ -1,35 +1,167 @@
-//! `campaign-agent`: writes one budget plan per scored request to `output.csv`.
+//! `campaign-agent`: writes one budget plan per request to `output.csv`, one trace per case to
+//! `code/traces/`, and the run's model usage to `code/traces/usage.json`.
 //!
-//! Implemented in task #19; this entry point parses arguments and reads the configuration.
+//! Live mode calls the models and records every response; `--replay` reads only recordings.
 
-use anyhow::Result;
+use anyhow::{Context, Result};
+use ca_agent::llm::{Llm, ModelCall};
+use ca_agent::run::{Models, plan_case};
+use ca_core::config::ModelMode;
+use ca_data::load::{Dataset, load_files, load_postgres};
 use clap::Parser;
 use std::path::PathBuf;
+use std::sync::Arc;
+use tokio::sync::Semaphore;
 
 /// Command-line arguments.
 #[derive(Debug, Parser)]
 #[command(version, about = "Write campaign budget plans for every request")]
 struct Args {
-    /// Request CSV to answer.
-    #[arg(long, default_value = "dataset/marketing_requests.csv")]
-    requests: PathBuf,
+    /// Answer the 37 sample requests instead of the scored ones.
+    #[arg(long)]
+    samples: bool,
     /// Output CSV path.
     #[arg(long, default_value = "output.csv")]
     output: PathBuf,
-    /// Read model responses only from the cache.
+    /// Folder for per-case traces and the usage file.
+    #[arg(long, default_value = "code/traces")]
+    traces: PathBuf,
+    /// Folder of recorded model responses.
+    #[arg(long, env = "LLM_CACHE_DIR", default_value = "code/cache/llm")]
+    cache: PathBuf,
+    /// Read model responses only from the recordings.
     #[arg(long)]
     replay: bool,
+    /// Rules and templates only: no model calls.
+    #[arg(long)]
+    no_llm: bool,
+    /// Skip the decision model tier.
+    #[arg(long)]
+    no_laya: bool,
     /// Process only these case IDs (repeatable).
     #[arg(long = "case")]
     cases: Vec<String>,
+    /// Process at most this many cases.
+    #[arg(long)]
+    limit: Option<usize>,
+    /// Read the SQLite files even when DATABASE_URL is set.
+    #[arg(long)]
+    files: bool,
+}
+
+async fn dataset(cfg: &ca_core::Config, files: bool) -> Result<Dataset> {
+    match (&cfg.database_url, files) {
+        (Some(url), false) => {
+            let pool = sqlx::postgres::PgPoolOptions::new()
+                .max_connections(4)
+                .connect(url)
+                .await
+                .context("connect to Postgres")?;
+            Ok(load_postgres(&pool, "dataset").await?)
+        }
+        _ => Ok(load_files(
+            &cfg.dataset_dir,
+            std::path::Path::new(ca_data::MEDIA_INDEX_PATH),
+        )?),
+    }
 }
 
 #[tokio::main]
 async fn main() -> Result<()> {
     ca_core::init_tracing();
     let args = Args::parse();
-    let cfg = ca_core::Config::from_env()?;
-    tracing::info!(requests = %args.requests.display(), output = %args.output.display(),
-        replay = args.replay, llm = ?cfg.llm, "campaign-agent");
-    Err(ca_core::Error::NotImplemented("campaign-agent (issue #19)").into())
+    let mut cfg = ca_core::Config::from_env()?;
+    if args.replay {
+        cfg.mode = ModelMode::Replay;
+    }
+    let ds = Arc::new(dataset(&cfg, args.files).await?);
+    let params: serde_json::Value = std::env::var("LLM_PARAMS_JSON")
+        .ok()
+        .map(|s| serde_json::from_str(&s))
+        .transpose()
+        .context("LLM_PARAMS_JSON is not JSON")?
+        .unwrap_or_else(|| serde_json::json!({"seed": 7}));
+    let models = Models {
+        llm: (!args.no_llm).then(|| Llm::new(&cfg.llm, cfg.mode, args.cache.clone(), params)),
+        laya: if args.no_llm || args.no_laya {
+            None
+        } else {
+            ca_decide::DecisionClient::new(&cfg.decision, cfg.mode).ok()
+        },
+    };
+    let pool = if args.samples {
+        &ds.sample_requests
+    } else {
+        &ds.requests
+    };
+    let mut reqs: Vec<_> = pool
+        .iter()
+        .filter(|r| args.cases.is_empty() || args.cases.contains(&r.case_id))
+        .cloned()
+        .collect();
+    if let Some(n) = args.limit {
+        reqs.truncate(n);
+    }
+    std::fs::create_dir_all(&args.traces)?;
+    tracing::info!(cases = reqs.len(), llm = ?cfg.llm.model, mode = ?cfg.mode, "campaign-agent");
+    let sem = Arc::new(Semaphore::new(cfg.concurrency.max(1)));
+    let total = reqs.len();
+    let done = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let mut tasks = Vec::new();
+    for r in reqs {
+        let (ds, models, sem, traces, done) = (
+            ds.clone(),
+            models.clone(),
+            sem.clone(),
+            args.traces.clone(),
+            done.clone(),
+        );
+        tasks.push(tokio::spawn(async move {
+            let _permit = sem.acquire_owned().await;
+            let res = plan_case(&ds, &r, &models).await;
+            let path = traces.join(format!("{}.json", r.case_id));
+            if let Err(e) = std::fs::write(&path, serde_json::to_vec_pretty(&res.trace).unwrap_or_default()) {
+                tracing::warn!(%e, "trace write failed");
+            }
+            let n = done.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+            eprintln!(
+                "[{n}/{total}] {} {}",
+                r.case_id,
+                res.trace["narrative"]["source"].as_str().unwrap_or("")
+            );
+            res
+        }));
+    }
+    let mut rows = Vec::new();
+    let mut calls: Vec<ModelCall> = Vec::new();
+    for t in tasks {
+        let res = t.await?;
+        calls.extend(res.calls);
+        rows.push(res.row);
+    }
+    let order: Vec<String> = pool.iter().map(|r| r.case_id.clone()).collect();
+    rows.sort_by_key(|r| order.iter().position(|c| *c == r.case_id));
+    let file =
+        std::fs::File::create(&args.output).with_context(|| format!("create {}", args.output.display()))?;
+    ca_output::write_csv(file, &rows)?;
+    let usage =
+        serde_json::json!({"requests": rows.len(), "mode": format!("{:?}", cfg.mode), "calls": calls});
+    std::fs::write(args.traces.join("usage.json"), serde_json::to_vec_pretty(&usage)?)?;
+    let requests = if args.samples {
+        "sample_marketing_requests.csv"
+    } else {
+        "marketing_requests.csv"
+    };
+    let problems = ca_output::check_generated_contract(
+        std::fs::File::open(&args.output)?,
+        std::fs::File::open(cfg.dataset_dir.join(requests))?,
+    );
+    if args.cases.is_empty() && args.limit.is_none() && !problems.is_empty() {
+        for p in problems.iter().take(20) {
+            eprintln!("contract: {p}");
+        }
+        anyhow::bail!("{} contract problems", problems.len());
+    }
+    eprintln!("wrote {} rows to {}", rows.len(), args.output.display());
+    Ok(())
 }

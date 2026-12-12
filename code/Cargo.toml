@@ -11,6 +11,7 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
+tempfile = "3.27.0"
 regex = "1.13.2"
 ca-core = { path = "crates/core" }
 ca-data = { path = "crates/data" }
