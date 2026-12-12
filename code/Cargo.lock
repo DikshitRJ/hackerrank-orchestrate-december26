@@ -847,10 +847,14 @@ dependencies = [
 name = "ca-decide"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "ca-core",
  "reqwest 0.13.5",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

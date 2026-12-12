@@ -45,7 +45,8 @@ Spec deltas: `openspec/changes/campaign-agent-architecture/specs/`.
 | containerized-runtime | Missing key in live mode | `ca-core/src/config.rs` `missing_key_in_live_mode_names_the_variable` |
 | budget-allocation | Sample allocations | task #7 |
 | evidence-resolution | Other scenarios | tasks #6 and #8 |
-| request-constraints | All scenarios | tasks #10 and #12 |
+| request-constraints | Unfamiliar limit wording, Low Laya confidence (client, batching and threshold only) | `ca-decide/tests/client.rs` |
+| request-constraints | All scenarios end to end | tasks #10 and #12 |
 | creative-analysis | All scenarios | tasks #9 and #14 |
 | run-observability | All scenarios | tasks #15 and #16 |
 | plan-evaluation | All scenarios | task #20 |
