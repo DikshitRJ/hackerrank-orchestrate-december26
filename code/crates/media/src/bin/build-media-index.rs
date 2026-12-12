@@ -129,8 +129,8 @@ async fn main() -> Result<()> {
     let (assets, frames) = store.counts()?;
     tracing::info!(?sum, assets, frames, "done");
     println!(
-        "assets {assets}, frames {frames}, model calls this run {}",
-        sum.calls
+        "assets {assets}, frames {frames}, model calls this run {}, failed {} (rerun to retry)",
+        sum.calls, sum.failed
     );
     Ok(())
 }

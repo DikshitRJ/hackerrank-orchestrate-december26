@@ -52,6 +52,8 @@ pub struct Summary {
     pub indexed: usize,
     /// Model calls made in this run.
     pub calls: usize,
+    /// Model calls that failed twice; the asset or frame stays unindexed for the next run.
+    pub failed: usize,
 }
 
 /// Receives progress of a run; [`NoProgress`] ignores it.
@@ -219,7 +221,15 @@ pub async fn build<D: Describer>(
         match asset.kind {
             Kind::Image => {
                 let jpeg = ffmpeg::frame_jpeg(&asset.file, None, opts.image_width).await?;
-                let d = describer.describe(&jpeg, IMAGE_PROMPT).await?;
+                let d = match describer.describe(&jpeg, IMAGE_PROMPT).await {
+                    Ok(d) => d,
+                    Err(e) => {
+                        tracing::warn!(path = %asset.media_path, error = %e, "image skipped; rerun to retry");
+                        sum.failed += 1;
+                        progress.advance(&asset.media_path);
+                        continue;
+                    }
+                };
                 sum.calls += 1;
                 progress.advance(&asset.media_path);
                 facts_text = serde_json::to_string(&d.facts)?;
@@ -242,7 +252,15 @@ pub async fn build<D: Describer>(
                         continue;
                     }
                     let jpeg = ffmpeg::frame_jpeg(&asset.file, Some(f.t_ms), opts.frame_width).await?;
-                    let d = describer.describe(&jpeg, FRAME_PROMPT).await?;
+                    let d = match describer.describe(&jpeg, FRAME_PROMPT).await {
+                        Ok(d) => d,
+                        Err(e) => {
+                            tracing::warn!(path = %asset.media_path, t_ms = f.t_ms, error = %e, "frame skipped; rerun to retry");
+                            sum.failed += 1;
+                            progress.advance(&asset.media_path);
+                            continue;
+                        }
+                    };
                     sum.calls += 1;
                     progress.advance(&format!("{} @ {} ms", asset.media_path, f.t_ms));
                     let facts = serde_json::to_string(&d.facts)?;
