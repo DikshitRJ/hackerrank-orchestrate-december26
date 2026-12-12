@@ -11,6 +11,7 @@ use crate::StoreError;
 use ca_core::config::ModelMode;
 use serde_json::Value;
 use sqlx::PgPool;
+use std::collections::BTreeMap;
 
 /// Key of one row of `run.runs`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -58,6 +59,41 @@ impl Store {
     /// Wraps a pool of a role that may write the `run` schema.
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
+    }
+
+    /// Replaces the verdicts for one evaluation run in a transaction.
+    ///
+    /// Returns a database error if any verdict cannot be written.
+    pub async fn save_verdicts(
+        &self,
+        run: RunId,
+        verdicts: &BTreeMap<String, (&str, String, Value)>,
+    ) -> Result<(), StoreError> {
+        let mut tx = self.pool.begin().await?;
+        // Serialize replacements for the same run without requiring write access to run.runs.
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended('eval.verdicts', $1))")
+            .bind(run.0)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query("DELETE FROM eval.verdicts WHERE run_id = $1")
+            .bind(run.0)
+            .execute(&mut *tx)
+            .await?;
+        for (case, (status, reason, checks)) in verdicts {
+            sqlx::query(
+                "INSERT INTO eval.verdicts (run_id, case_id, verdict, reason, checks)
+                 VALUES ($1, $2, $3, $4, $5)",
+            )
+            .bind(run.0)
+            .bind(case)
+            .bind(status)
+            .bind(reason)
+            .bind(checks)
+            .execute(&mut *tx)
+            .await?;
+        }
+        tx.commit().await?;
+        Ok(())
     }
 
     /// Records a new run.
