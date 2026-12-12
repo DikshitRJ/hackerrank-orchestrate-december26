@@ -7,9 +7,15 @@
 //! - [`SQLITE_SOURCES`]: the SQLite files and the table each one holds.
 //! - [`sqlite_path`]: path of one source file inside the dataset folder.
 //! - [`MEDIA_INDEX_PATH`]: default path of the media index.
+//! - [`model`]: typed dataset rows.
+//! - [`load`]: the in-memory [`load::Dataset`] from the files or from Postgres.
+//! - [`bundle`]: the per-case [`bundle::CaseBundle`] with cutoff visibility flags.
 //! - [`read`]: typed tables from SQLite, CSV and the briefs.
 //! - [`seed`]: copies the sources into a Postgres schema.
 
+pub mod bundle;
+pub mod load;
+pub mod model;
 pub mod read;
 pub mod seed;
 
