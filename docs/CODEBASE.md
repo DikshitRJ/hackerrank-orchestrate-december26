@@ -34,7 +34,7 @@
 | `ca-core` | Config, errors, `round2`, tracing setup | |
 | `ca-data` | Dataset sources, loaders, `CaseBundle` | `seed` |
 | `ca-media` | `MediaFacts`, index cache, creative checks | `build-media-index` |
-| `ca-decide` | systemone wire types and client | |
+| `ca-decide` | systemone client, cache hook, calibration | `calibrate-decide` |
 | `ca-spec` | `CaseSpec`, rule parsers, unconsumed-fact check | |
 | `ca-engine` | Evidence, solver modes, analyses | |
 | `ca-store` | `run`, `eval`, `cache` schemas, replay | |
@@ -65,6 +65,7 @@ Rules:
 |---|---|
 | `cargo run --manifest-path code/Cargo.toml -p ca-data --bin seed` | Load `dataset/` into Postgres |
 | `cargo run --manifest-path code/Cargo.toml -p ca-media --bin build-media-index` | Describe media once |
+| `cargo run --manifest-path code/Cargo.toml -p ca-decide --bin calibrate-decide` | Report decision accuracy by confidence |
 | `cargo run --manifest-path code/Cargo.toml -p ca-agent --bin campaign-agent` | Write `output.csv` |
 | `cargo run --manifest-path code/Cargo.toml -p ca-eval --bin evaluate` | Write `code/evaluation/evaluation.md` |
 
@@ -89,7 +90,8 @@ Run them from the repository root, so the default paths (`dataset/`, `output.csv
 - `code/Cargo.toml`: workspace manifest and shared dependencies
 - `code/crates/core/src/{config,error,num}.rs`: configuration, errors, rounding
 - `code/crates/data/src/lib.rs`, `src/bin/seed.rs`, `tests/sources.rs`
-- `code/crates/decide/src/lib.rs`: systemone request and response types
+- `code/crates/decide/src/{lib,client,cache,calibrate}.rs`: types, client, cache hook, calibration
+- `code/crates/decide/src/bin/calibrate-decide.rs`, `tests/client.rs`, `calibration/`
 - `code/crates/output/src/lib.rs`, `tests/contract_header.rs`
 - `code/crates/agent/src/{lib,llm}.rs`, `src/bin/campaign-agent.rs`
 - `code/crates/media/src/bin/build-media-index.rs`, `code/crates/eval/src/bin/evaluate.rs`

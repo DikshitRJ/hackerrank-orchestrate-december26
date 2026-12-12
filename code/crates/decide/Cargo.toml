@@ -12,6 +12,10 @@ ca-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 reqwest.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
 
 [lints]
 workspace = true

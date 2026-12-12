@@ -22,7 +22,7 @@
 ## 4. Request constraints
 
 - [ ] 4.1 [feat] Implement `CaseSpec`, rule parsers for the 11 request templates and known limit-note phrasings, and the unconsumed-fact check; verify a test reports the share of scored requests with every fact bound and lists the leftovers (importance: 5) (depends: 2.2) <!-- gh:#10 -->
-- [ ] 4.2 [feat] Implement the systemone `DecisionClient` with batched questions, caching hooks and a threshold calibration command; verify tests against a mock server and a calibration report on rule-labelled items (importance: 3) (depends: 1.1) <!-- gh:#11 -->
+- [x] 4.2 [feat] Implement the systemone `DecisionClient` with batched questions, caching hooks and a threshold calibration command; verify tests against a mock server and a calibration report on rule-labelled items (importance: 3) (depends: 1.1) <!-- gh:#11 -->
 - [ ] 4.3 [feat] Wire the rules, Laya and LLM cascade with rig tools (read-only data and math tools, `propose_constraint`, `exclude_pair`) and proposal validation; verify replayed tests where Laya and LLM tiers each resolve a case and an invalid proposal is rejected (importance: 4) (depends: 3.3, 4.1, 4.2, 6.1) <!-- gh:#12 -->
 
 ## 5. Media

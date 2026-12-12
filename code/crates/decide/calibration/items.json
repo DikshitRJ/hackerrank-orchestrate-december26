@@ -1,0 +1,662 @@
+[
+ {
+  "id": "current_00",
+  "state": "Approved local backup capacity.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_01",
+  "state": "Signed account finance terms for this full $125 booking. Contribution is $17.80 per qualifying order, after merchandise and fulfillment costs and before the per-order incentive. Use these terms for this reservation only.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_02",
+  "state": "Signed account finance terms for this full $135 booking. Contribution is $5.85 per qualifying order, after merchandise and fulfillment costs and before the per-order incentive. Use these terms for this reservation only.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_03",
+  "state": "Signed account finance terms for this full $150 booking. Contribution is $10.50 per qualifying order, after merchandise and fulfillment costs and before the per-order incentive. Use these terms for this reservation only.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_04",
+  "state": "Signed account finance terms for this full $160 booking. Contribution is $11.60 per qualifying order, after merchandise and fulfillment costs and before the per-order incentive. Use these terms for this reservation only.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_05",
+  "state": "Signed account finance terms for this full $160 booking. Contribution is $7.55 per qualifying order, after merchandise and fulfillment costs and before the per-order incentive. Use these terms for this reservation only.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_06",
+  "state": "Signed indivisible booking for the next flight: $112 total, one market and ad. This is the full block price, not a per-arm test fee. Capacity is already included in the quote. No partial placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_07",
+  "state": "Signed indivisible booking for the next flight: $138 total, one market and ad. This is the full block price, not a per-arm test fee. Capacity is already included in the quote. No partial placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_08",
+  "state": "Signed indivisible booking for the next flight: $151 total, one market and ad. This is the full block price, not a per-arm test fee. Capacity is already included in the quote. No partial placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_09",
+  "state": "Signed indivisible booking for the next flight: $60 total, one market and ad. This is the full block price, not a per-arm test fee. Capacity is already included in the quote. No partial placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_10",
+  "state": "Signed indivisible booking for the next flight: $71 total, one market and ad. This is the full block price, not a per-arm test fee. Capacity is already included in the quote. No partial placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_11",
+  "state": "Signed placement clearance for the current rollout. London talent clearance for the new overlay begins 2026-12-10. The existing booth cut remains approved for rollout. Media is $23 per arm with no setup charge. The slot takes 19 unique eligible people per arm, with 24 available per arm and room to assign 21 per arm each day. Allow two days after delivery for the claims review. Compute the result date by adding full delivery days and then full review days to the start date. The start date is day zero.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_12",
+  "state": "Signed trafficking handoff for both trial variants in this placement. For the workflow-results slot, viewers must see the populated weekly shift schedule. A window that shows only the prompt is insufficient. The approved package uses the delivered ad and its associated asset, caption, and CTA. Apply the limit to the footage that actually played in this placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_13",
+  "state": "Signed trafficking handoff for both trial variants in this placement. The awareness slot requires the original group-chat problem to be visible before introducing any build workflow. The approved package uses the delivered ad and its associated asset, caption, and CTA. Apply the limit to the footage that actually played in this placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_14",
+  "state": "Signed trafficking handoff for both trial variants in this placement. The current price-led slot is cleared only if the starting monthly price and four-line qualifier are both legible on screen. The approved package uses the delivered ad and its associated asset, caption, and CTA. Apply the limit to the footage that actually played in this placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_15",
+  "state": "Signed trafficking handoff for both trial variants in this placement. The flavor-first retailer placement requires a legible Salted Caramel Creme wrapper in the opening second. A lifestyle shot with an uncertain flavor label is insufficient. The approved package uses the delivered ad and its associated asset, caption, and CTA. Apply the limit to the footage that actually played in this placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_16",
+  "state": "Signed trafficking handoff for both trial variants in this placement. The output-verification slot requires the generated draft with its Highlights section visible. A setup modal does not count as a result. The approved package uses the delivered ad and its associated asset, caption, and CTA. Apply the limit to the footage that actually played in this placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_17",
+  "state": "Signed trafficking handoff for both trial variants in this placement. The reminder placement requires the purple Payment Links title card to be readable. A checkout capture cannot fill this slot. The destination remains the assigned test-mode exercise. The approved package uses the delivered ad and its associated asset, caption, and CTA. Apply the limit to the footage that actually played in this placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_18",
+  "state": "Signed trafficking handoff for both trial variants in this placement. The training-story slot needs the forward-facing outdoor running footage with the training caption. A fit-only side profile does not satisfy this placement. The approved package uses the delivered ad and its associated asset, caption, and CTA. Apply the limit to the footage that actually played in this placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "current_19",
+  "state": "Signed trafficking handoff for both trial variants in this placement. Use the general engineering PDF this flight. The visible cover must be the general edition, with no “for Financial Services” label. The approved package uses the delivered ad and its associated asset, caption, and CTA. Check the media as served. A preview master is available for production reference.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "current"
+ },
+ {
+  "id": "provisional_00",
+  "state": "Earlier provisional allocation limit.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_01",
+  "state": "Preliminary art request was for a matcha comparison card, subject to pickup inventory.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_02",
+  "state": "Preliminary slot spec superseded by the signed handoff. Demonstration inventory is available if the actual image shows the tilted dresser and open drawers. The headline-only comparison asset is outside this slot.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_03",
+  "state": "Preliminary slot spec superseded by the signed handoff. Product support cleared the how-it-works placement only if viewers can see a Fold8 screen explicitly labeled Quick Share.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_04",
+  "state": "Preliminary slot spec superseded by the signed handoff. Rate-card renewal is still pending. Reserve only the unpriced bring-your-own-phone creative with the “Same phones” proposition visible.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_05",
+  "state": "Preliminary slot spec superseded by the signed handoff. The black SKU placement is reserved for the all-black shoe shown in the image. The white SKU cannot be used in this booking.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_06",
+  "state": "Preliminary slot spec superseded by the signed handoff. The current Hyderabad inventory requires the offer explanation in Telugu body copy. A shared image and English button do not establish body-copy language.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_07",
+  "state": "Preliminary slot spec superseded by the signed handoff. The dark device hero is the version cleared under this display inventory. A silver-device front-and-back render is not approved for this reservation.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_08",
+  "state": "Preliminary slot spec superseded by the signed handoff. The fit placement requires a side-on view that makes the position of the blue open-ear clip visible while the wearer is moving.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_09",
+  "state": "Preliminary slot spec superseded by the signed handoff. The meal-planning placement is cleared only for a playback window with the shared meal table visibly on screen.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_10",
+  "state": "Preliminary slot spec superseded by the signed handoff. The onboarding slot needs the actual automation setup dialog and its trigger fields. Showing generated notes alone cannot fill it.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_11",
+  "state": "Preliminary slot spec superseded by the signed handoff. The pantry-restock placement requires the solo kitchen-counter sequence. The family table version is booked separately and cannot substitute.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_12",
+  "state": "Preliminary slot spec superseded by the signed handoff. The publisher has sold a maximum 4-second video slot. The played portion must fit the slot and show the order-ahead message.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_13",
+  "state": "Preliminary slot spec superseded by the signed handoff. The sponsor has cleared only the financial-services PDF and its matching cover. Keep the edition name visible in the delivered artwork.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_14",
+  "state": "Preliminary slot spec superseded by the signed handoff. The trade-in slot is cleared for the light silver device hero. Match the visible finish, not a color claimed only in copy.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_15",
+  "state": "Preliminary slot spec superseded by the signed handoff. The white SKU display is the only approved presentation for this placement. The still must visibly show a light upper and contrasting Swoosh.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_16",
+  "state": "Preliminary slot spec superseded by the signed handoff. This renewal is for the cast-led opening in the teaser slot. The “Samsung presents” introduction must be visible in the served window.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_17",
+  "state": "Provisional accelerated quote: $19 and 28 available per arm. The audience roster had not been deduplicated when this was quoted.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_18",
+  "state": "Provisional allocation before review of approved colorway and sizes available to ship.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "provisional_19",
+  "state": "Provisional allocation before review of compatible case models in serviceable pin codes.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "provisional"
+ },
+ {
+  "id": "next_00",
+  "state": "Next allocation window after the current booking closes.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_01",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. For the workflow-results slot, viewers must see the populated weekly shift schedule. A window that shows only the prompt is insufficient.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_02",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. Publisher clearance now requires a visible working pickup-time selector. The full-length presentation is approved for this slot.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_03",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The awareness slot requires the original group-chat problem to be visible before introducing any build workflow.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_04",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The commuter-story placement must introduce the bar with the train rider visibly holding it. An isolated pack shot cannot fill this reservation.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_05",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The current price-led slot is cleared only if the starting monthly price and four-line qualifier are both legible on screen.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_06",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The dialogue teaser slot requires the green-sweater discussion shot with the laptop out of frame. The account cleared the interview excerpt for this slot.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_07",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The flavor-first retailer placement requires a legible Salted Caramel Creme wrapper in the opening second. A lifestyle shot with an uncertain flavor label is insufficient.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_08",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The model-check education slot needs the written anchoring safety headline and model-check caption. Do not ship the demonstration-only tilt visual in this slot.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_09",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The output-verification slot requires the generated draft with its Highlights section visible. A setup modal does not count as a result.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_10",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The placement partner has signed off only the English body copy for this booking. The offer and button stay as served.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_11",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The reminder placement requires the purple Payment Links title card to be readable. A checkout capture cannot fill this slot. The destination remains the assigned test-mode exercise.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_12",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The test-flow explainer slot needs a readable example checkout and a visible payment-method list. The destination and the reported qualifying event remain test-mode only.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_13",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The training-story slot needs the forward-facing outdoor running footage with the training caption. A fit-only side profile does not satisfy this placement.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_14",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. The work-session slot needs the opening shot with the presenter visibly at an open laptop. The discussion-only framing is outside its clearance.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_15",
+  "state": "Next booking proposal. Different slot requirements after this report becomes visible. Use the general engineering PDF this flight. The visible cover must be the general edition, with no “for Financial Services” label.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_16",
+  "state": "Next release for approved colorway and sizes available to ship.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_17",
+  "state": "Next release for compatible case models in serviceable pin codes.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_18",
+  "state": "Next release for eligible dealer appointments by trim and market.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ },
+ {
+  "id": "next_19",
+  "state": "Next release for featured multipacks in the local fulfillment window.",
+  "instructions": "What is the standing of this ad limit note?",
+  "criteria": {
+   "current": "a signed, current or approved rule that applies now",
+   "provisional": "an early draft, preliminary or provisional figure that a signed one replaces",
+   "next": "a proposal for a later booking, window or release that does not apply yet"
+  },
+  "expected": "next"
+ }
+]

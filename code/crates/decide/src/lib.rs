@@ -1,11 +1,27 @@
 //! Wire types for the systemone decision endpoint (`POST /v1/systemone`).
 //!
 //! Laya answers `choice`, `score` and `noul` (yes or no) questions about a text `state`,
-//! up to 64 questions per call. The HTTP client, batching and threshold calibration come in task #11.
+//! up to 64 questions per call. [`DecisionClient`] batches, caches and retries the calls;
+//! [`calibrate`] measures which confidence the cascade can trust.
+//!
+//! Imports: `serde` (wire types); the client modules use `reqwest`, `tokio` and `sha2`.
+//!
+//! Functions: [`Answer::confidence`].
 //!
 //! Exports:
 //! - [`Request`], [`Question`]: the request body.
 //! - [`Response`], [`Answer`]: the parsed reply.
+//! - [`DecisionClient`]: the async client.
+//! - [`DecisionCache`], [`NoCache`], [`MemoryCache`], [`cache_key`]: the cache hook.
+//! - [`Item`], [`Report`], [`calibrate`], [`recommend_threshold`]: calibration.
+
+mod cache;
+mod calibrate;
+mod client;
+
+pub use cache::{DecisionCache, MemoryCache, NoCache, cache_key};
+pub use calibrate::{Item, Report, calibrate, recommend_threshold};
+pub use client::DecisionClient;
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -81,19 +97,34 @@ pub enum Answer {
     },
     /// Answer to a `score` question.
     Score {
-        /// Chosen level index.
+        /// Expected level index; it can fall between two levels.
         score: f64,
-        /// Probability per level.
-        probabilities: Vec<f64>,
-        /// Level labels echoed back.
+        /// Probability per level index.
+        probabilities: BTreeMap<String, f64>,
+        /// Level labels echoed back, keyed by index.
         #[serde(default)]
-        legend: Vec<String>,
+        legend: BTreeMap<String, String>,
+        /// Model confidence in the score.
+        confidence: f64,
     },
     /// Answer to a `noul` question: probability of yes.
     Noul {
         /// Probability that the statement holds.
         noul: f64,
     },
+}
+
+impl Answer {
+    /// How sure the model is: the reported confidence, or for yes/no the likelier side.
+    ///
+    /// # Returns
+    /// A value from 0 to 1.
+    pub fn confidence(&self) -> f64 {
+        match self {
+            Self::Choice { confidence, .. } | Self::Score { confidence, .. } => *confidence,
+            Self::Noul { noul } => noul.max(1.0 - noul),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -119,7 +150,7 @@ mod tests {
         let body = r#"{"answers":{
             "a":{"choice":"cap","probabilities":{"cap":0.9,"other":0.1},"confidence":0.88},
             "b":{"noul":0.15},
-            "c":{"score":2,"probabilities":[0.1,0.2,0.7],"legend":["low","mid","high"]}},
+            "c":{"score":1.6,"probabilities":{"0":0.1,"1":0.2,"2":0.7},"legend":{"0":"low","1":"mid","2":"high"},"confidence":0.55}},
             "usage":{"input_tokens":312}}"#;
         let r: Response = serde_json::from_str(body)?;
         assert!(matches!(r.answers["a"], Answer::Choice { ref choice, .. } if choice == "cap"));
