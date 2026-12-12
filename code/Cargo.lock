@@ -831,6 +831,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "ca-core",
+ "ca-store",
  "clap",
  "csv",
  "rusqlite",
@@ -918,6 +919,11 @@ name = "ca-store"
 version = "0.1.0"
 dependencies = [
  "ca-core",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "thiserror",
+ "tokio",
 ]
 
 [[package]]
@@ -6676,6 +6682,7 @@ dependencies = [
  "sqlx-postgres",
  "sqlx-sqlite",
  "syn 2.0.119",
+ "thiserror",
  "tokio",
  "url",
 ]

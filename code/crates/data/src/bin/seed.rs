@@ -1,4 +1,5 @@
-//! `seed`: copies every dataset source and the media index into the Postgres schema `dataset`.
+//! `seed`: copies every dataset source and the media index into the Postgres schema `dataset`,
+//! after creating the `run`, `cache` and `eval` tables with [`ca_store::migrate`].
 //!
 //! Run from the repository root with `DATABASE_URL` of the owner role. Unchanged sources are skipped.
 
@@ -35,6 +36,7 @@ async fn main() -> Result<()> {
         .max_connections(2)
         .connect_with(options)
         .await?;
+    ca_store::migrate(&pool).await?;
     let sources = ca_data::seed::sources(&cfg.dataset_dir, &args.media_index);
     if !args.media_index.is_file() {
         tracing::warn!(path = %args.media_index.display(), "media index not found; seeding without it");
