@@ -1,4 +1,116 @@
 //! Typed constraints for one request (`CaseSpec`).
 //!
-//! From task #10: rule parsers for the request templates and limit notes, and the unconsumed-fact
-//! check that sends unknown wording to the decision model or the LLM.
+//! The engine reads a [`CaseSpec`] next to the case bundle. Task #10 adds rule parsers for the
+//! request templates and limit notes; task #12 lets the decision model and the LLM propose facts.
+//!
+//! Exports: [`CaseSpec`], [`Mode`], [`SharedCap`], [`CohortBound`], [`Exclusion`],
+//! [`TestPricing`], [`Fact`].
+
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+/// How the solver spends the budget.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Mode {
+    /// Fill pairs in order of efficiency up to every cap.
+    #[default]
+    Greedy,
+    /// Book at most one indivisible block at its signed price; pick the most projected outcomes.
+    OneBlock,
+    /// Full-budget reservations: pick the one with the highest positive projected net value.
+    FullBudgetAlternative,
+}
+
+/// A spend cap shared by several ads.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SharedCap {
+    /// Ads under the cap.
+    pub ads: Vec<String>,
+    /// Cap in USD.
+    pub amount_usd: f64,
+    /// Date the cap was published and took effect.
+    pub effective_on: String,
+}
+
+/// Worst-case bound for a secondary rate with unresolved items.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CohortBound {
+    /// Ad the bound applies to.
+    pub ad_id: String,
+    /// Events among the adjudicated items.
+    pub known_events: i64,
+    /// Unresolved items; each may add at most one event.
+    pub unresolved: i64,
+    /// Fixed denominator.
+    pub denominator: i64,
+}
+
+/// A pair or ad the client may not fund, with the reason.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Exclusion {
+    /// Ad ID.
+    pub ad_id: String,
+    /// Scope ID; `None` means every scope.
+    pub scope_id: Option<String>,
+    /// Why it is excluded.
+    pub reason: String,
+    /// Source record (limit ID, question, media path).
+    pub source: String,
+}
+
+/// Prices of a proposed test, from the request.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct TestPricing {
+    /// Media per arm.
+    pub per_arm_usd: Option<f64>,
+    /// Number of arms (default 2).
+    pub arms: Option<u32>,
+    /// One-time fee.
+    pub setup_fee_usd: Option<f64>,
+    /// Date both arms must report by.
+    pub result_by: Option<String>,
+}
+
+/// One fact taken from the request or a limit note, with where it came from.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Fact {
+    /// Fact kind, for example `min_outcomes`.
+    pub kind: String,
+    /// The text it came from.
+    pub text: String,
+    /// `rules`, `decision_model` or `llm`.
+    pub tier: String,
+}
+
+/// Constraints of one request beyond the structured CSV columns.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct CaseSpec {
+    /// Solver mode.
+    pub mode: Mode,
+    /// Minimum confirmed outcomes before a pair can be funded.
+    pub min_outcomes: Option<i64>,
+    /// Caps shared across ads.
+    pub shared_caps: Vec<SharedCap>,
+    /// Signed value per qualifying outcome by ad (overrides `outcome_value_usd`).
+    pub value_per_outcome: BTreeMap<String, f64>,
+    /// Incentive per outcome subtracted from the value.
+    pub incentive_per_outcome: Option<f64>,
+    /// Worst-case bounds for pending secondary rates.
+    pub cohort_bounds: Vec<CohortBound>,
+    /// Pairs or ads that may not be funded.
+    pub exclusions: Vec<Exclusion>,
+    /// Prices of a proposed test.
+    pub test_pricing: Option<TestPricing>,
+    /// Facts behind the fields above.
+    pub facts: Vec<Fact>,
+}
+
+impl CaseSpec {
+    /// Tells whether an (ad, scope) pair is excluded, and why.
+    pub fn exclusion(&self, ad_id: &str, scope_id: &str) -> Option<&Exclusion> {
+        self.exclusions
+            .iter()
+            .find(|e| e.ad_id == ad_id && e.scope_id.as_deref().is_none_or(|s| s == scope_id))
+    }
+}

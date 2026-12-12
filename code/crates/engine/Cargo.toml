@@ -9,6 +9,13 @@ publish.workspace = true
 
 [dependencies]
 ca-core.workspace = true
+ca-data.workspace = true
+ca-spec.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+csv.workspace = true
 
 [lints]
 workspace = true
