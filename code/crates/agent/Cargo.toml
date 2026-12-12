@@ -10,11 +10,24 @@ publish.workspace = true
 [dependencies]
 ca-core.workspace = true
 ca-output.workspace = true
+ca-data.workspace = true
+ca-spec.workspace = true
+ca-engine.workspace = true
+ca-decide.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+regex.workspace = true
+thiserror.workspace = true
+sqlx.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 rig.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true
