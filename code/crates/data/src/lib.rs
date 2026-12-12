@@ -8,8 +8,10 @@
 //! - [`sqlite_path`]: path of one source file inside the dataset folder.
 //! - [`MEDIA_INDEX_PATH`]: default path of the media index.
 //! - [`read`]: typed tables from SQLite, CSV and the briefs.
+//! - [`seed`]: copies the sources into a Postgres schema.
 
 pub mod read;
+pub mod seed;
 
 use std::path::{Path, PathBuf};
 
