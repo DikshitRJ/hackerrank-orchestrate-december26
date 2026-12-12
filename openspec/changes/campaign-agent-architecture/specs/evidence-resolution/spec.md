@@ -46,6 +46,10 @@ For each ad and scope, the engine SHALL apply the ad limit with the latest effec
 ### Requirement: Compute primary metrics
 The engine SHALL compute cost per outcome as spend over outcomes, net value as outcomes times the unit value minus spend, and confirmed outcomes as the count, rounded to two decimals in the output. A zero outcome count SHALL make cost per outcome `unavailable`.
 
+#### Scenario: Half-even rounding
+- **WHEN** a cost per outcome is exactly 82 / 16 = 5.125
+- **THEN** the output value is 5.12, rounding exact halves to the even digit as the samples do
+
 #### Scenario: Net value from request terms
 - **WHEN** a delivery has 16 retained orders, $73 spend and a $26 order value
 - **THEN** its net value is 343
