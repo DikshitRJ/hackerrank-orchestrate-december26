@@ -3,8 +3,10 @@
 //! Exports:
 //! - [`evidence`]: per (ad, scope) metrics from the authoritative reports at the cutoff.
 //! - [`solve`]: the greedy, one-block and full-budget-alternative solvers.
+//! - [`ab`]: completed comparisons, proposed-test cost and timing, video segment rates.
 //! - [`Status`]: metric status values of the output contract.
 
+pub mod ab;
 pub mod evidence;
 pub mod solve;
 

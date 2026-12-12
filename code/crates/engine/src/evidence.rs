@@ -154,21 +154,29 @@ pub fn resolve(b: &CaseBundle, spec: &CaseSpec) -> Vec<PairEvidence> {
     order
         .into_iter()
         .map(|(ad_id, scope_id)| {
-            let ds: Vec<&&ca_data::model::Delivery> = deliveries
+            let ds: Vec<&ca_data::model::Delivery> = deliveries
                 .iter()
+                .copied()
                 .filter(|d| d.ad_id == ad_id && d.scope_id == scope_id)
                 .collect();
-            pair(b, spec, &ad_id, &scope_id, &ds)
+            pool(b, spec, &ad_id, &scope_id, &ds)
         })
         .collect()
 }
 
-fn pair(
+/// Pools the given deliveries into one evidence record for an ad and scope.
+///
+/// # Arguments
+/// * `b` - the case bundle (reports, limits, request).
+/// * `spec` - signed values, incentives and cohort bounds.
+/// * `ad_id`, `scope_id` - labels of the pooled record.
+/// * `ds` - the deliveries to pool (one pair, or one A/B arm).
+pub fn pool(
     b: &CaseBundle,
     spec: &CaseSpec,
     ad_id: &str,
     scope_id: &str,
-    ds: &[&&ca_data::model::Delivery],
+    ds: &[&ca_data::model::Delivery],
 ) -> PairEvidence {
     let req = &b.request;
     let spend: f64 = ds.iter().map(|d| d.spend_usd).sum();

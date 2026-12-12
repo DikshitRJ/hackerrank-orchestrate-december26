@@ -16,7 +16,7 @@
 
 - [x] 3.1 [feat] Implement evidence resolution (eligible scopes, outcome precedence, distractor rows, metric statuses, every secondary check, cohort bounds, delivery pooling, remaining capacity, contribution unit values, limit in force) with tests for every `evidence-resolution` scenario using case_37, case_59, case_62, case_63, case_85, case_429, case_642 and case_643 (importance: 5) (depends: 2.2) <!-- gh:#6 -->
 - [ ] 3.2 [feat] Implement the greedy solver with scope caps, ad limits and budget reconciliation; verify an integration test matches all 37 sample allocations and unallocated amounts (importance: 5) (depends: 3.1) <!-- gh:#7 -->
-- [ ] 3.3 [feat] Add solver modes for indivisible blocks, full-budget alternatives with contribution and incentive, shared caps, minimum outcomes and rollout-then-test; verify tests on case_59, case_63, case_82, case_139 and case_636/637 (importance: 5) (depends: 3.2, 4.1) <!-- gh:#8 -->
+- [x] 3.3 [feat] Add solver modes for indivisible blocks, full-budget alternatives with contribution and incentive, shared caps, minimum outcomes and rollout-then-test; verify tests on case_59, case_63, case_82, case_139 and case_636/637 (importance: 5) (depends: 3.2, 4.1) <!-- gh:#8 -->
 - [ ] 3.4 [feat] Implement A/B analysis with arm pooling and element isolation, asked figures, test cost, sample size and timing, slot options, reference-delivery comparability, and video segment rates; verify tests on case_32, case_34, case_41 and case_636/637 (importance: 4) (depends: 3.1) <!-- gh:#9 -->
 
 ## 4. Request constraints

@@ -38,7 +38,7 @@ re!(
 re!(CONTRIBUTION, r"Contribution is \$([\d.]+) per qualifying order");
 re!(
     PER_ARM,
-    r"requires at least \$([\d.]+) of media per arm(?: plus a one-time \$([\d.]+) setup fee)?"
+    r"\$([\d.]+) of media (?:per|for each) arm(?: plus a one-time \$([\d.]+) setup fee)?"
 );
 re!(
     FLOOR_ARM,

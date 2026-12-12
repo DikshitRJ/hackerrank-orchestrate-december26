@@ -12,6 +12,7 @@ ca-core.workspace = true
 ca-data.workspace = true
 ca-spec.workspace = true
 serde.workspace = true
+chrono.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true
