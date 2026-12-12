@@ -1,0 +1,20 @@
+[package]
+name = "ca-agent"
+description = "The campaign-agent binary: per-campaign loop, rig tools and narrative writer."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ca-core.workspace = true
+ca-output.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+rig.workspace = true
+
+[lints]
+workspace = true

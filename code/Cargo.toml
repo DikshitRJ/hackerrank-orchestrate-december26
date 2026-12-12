@@ -1,0 +1,59 @@
+# Cargo workspace for the campaign budget agent. Crates and their roles: see code/AGENTS.md.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+ca-core = { path = "crates/core" }
+ca-data = { path = "crates/data" }
+ca-media = { path = "crates/media" }
+ca-decide = { path = "crates/decide" }
+ca-spec = { path = "crates/spec" }
+ca-engine = { path = "crates/engine" }
+ca-store = { path = "crates/store" }
+ca-output = { path = "crates/output" }
+ca-agent = { path = "crates/agent" }
+ca-eval = { path = "crates/eval" }
+
+anyhow = "1.0.105"
+thiserror = "2.0.21"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "sync", "time", "fs", "process"] }
+futures = "0.3.34"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+csv = "1.4.0"
+chrono = { version = "0.4.46", default-features = false, features = ["std", "serde"] }
+sha2 = "0.11.3"
+schemars = "1.2.3"
+dotenvy = "0.15.7"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "json", "migrate"] }
+rig = "0.47.2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+print_stdout = "allow"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
