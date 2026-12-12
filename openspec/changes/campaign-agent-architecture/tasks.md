@@ -32,7 +32,7 @@
 
 ## 6. Observability
 
-- [ ] 6.1 [feat] Implement the `store` crate with `run`, `eval` and `cache` schema migrations, decision, tool and model-call logging, and record and replay of model responses; verify a replay cache miss fails and a cache hit returns the recorded bytes (importance: 4) (depends: 2.1) <!-- gh:#15 -->
+- [x] 6.1 [feat] Implement the `store` crate with `run`, `eval` and `cache` schema migrations, decision, tool and model-call logging, and record and replay of model responses; verify a replay cache miss fails and a cache hit returns the recorded bytes (importance: 4) (depends: 2.1) <!-- gh:#15 -->
 - [ ] 6.2 [feat] Export per-case JSON traces to `code/traces/` and generate `evaluation/usage_report.md` from the `run` schema; verify report totals equal the SQL sums for the run (importance: 3) (depends: 6.1) <!-- gh:#16 -->
 
 ## 7. Output and narrative
