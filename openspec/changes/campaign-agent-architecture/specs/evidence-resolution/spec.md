@@ -44,7 +44,7 @@ For each ad and scope, the engine SHALL apply the ad limit with the latest effec
 - **THEN** the pair's cap today is $0
 
 ### Requirement: Compute primary metrics
-The engine SHALL compute cost per outcome as spend over outcomes, net value as outcomes times the unit value minus spend, and confirmed outcomes as the count, rounded to two decimals in the output. A zero outcome count SHALL make cost per outcome `unavailable`.
+The engine SHALL compute cost per outcome as spend over outcomes, net value as outcomes times the unit value minus spend, and confirmed outcomes as the count, rounded to two decimals in the output. A zero outcome count SHALL make cost per outcome `unavailable`. A primary value whose status is `pending` or `unavailable` SHALL be null.
 
 #### Scenario: Half-even rounding
 - **WHEN** a cost per outcome is exactly 82 / 16 = 5.125
@@ -53,3 +53,46 @@ The engine SHALL compute cost per outcome as spend over outcomes, net value as o
 #### Scenario: Net value from request terms
 - **WHEN** a delivery has 16 retained orders, $73 spend and a $26 order value
 - **THEN** its net value is 343
+
+#### Scenario: Pending primary count
+- **WHEN** the latest visible outcome report has a NULL count
+- **THEN** the primary value is null with status `pending`
+
+### Requirement: Resolve the unit value for net value
+For net value, the unit value SHALL be `outcome_value_usd` when set. Otherwise it SHALL be the signed contribution per outcome in force at the cutoff, from the ad limit notes or the question, minus `incentive_cost_usd` when set.
+
+#### Scenario: Signed contribution with an incentive
+- **WHEN** `outcome_value_usd` is empty, the signed contribution in force for an ad is $9.00 and the incentive is $1.50
+- **THEN** each outcome is worth $7.50 for that ad
+
+#### Scenario: Contribution revised after the cutoff
+- **WHEN** a revised contribution term is published after the cutoff
+- **THEN** the engine uses the earlier term and cites the revision as context
+
+### Requirement: Apply every secondary check
+When a request states more than one secondary check, the engine SHALL evaluate each check on its own metric and fund a pair only when all checks pass. The output SHALL report the request's named secondary metric and cite the other checks in the evidence and rationale.
+
+#### Scenario: Two safety checks
+- **WHEN** a request requires a first-attempt share of at least 94% and zero live-mode misroutes
+- **THEN** an ad at 95% with one misroute is not funded
+
+### Requirement: Bound an unresolved cohort
+When the request defines a fixed cohort with unresolved items and a maximum effect per item, the engine SHALL compute the best-case and worst-case rates and decide on the worst case when the request asks for it, even if the report is pending.
+
+#### Scenario: Worst case still passes
+- **WHEN** 98 of 100 checkouts are adjudicated with 0 misroutes, 2 are unresolved and the limit is at most 2%
+- **THEN** the worst-case rate is 2% and the pair can be funded today
+
+### Requirement: Combine deliveries of one ad and scope
+When several deliveries share an ad and a scope, the engine SHALL sum spend and settled outcomes across them only when their reports use the same event and measurement definition and no note warns of duplicate entries. Otherwise it SHALL use the delivery the request names, or the latest settled one.
+
+#### Scenario: Deduplicated roster
+- **WHEN** two deliveries of one ad in one scope report on a deduplicated post-flight roster
+- **THEN** the metric row uses the summed spend and outcomes and cites both deliveries
+
+### Requirement: Apply remaining capacity
+An ad limit with `remaining_capacity` SHALL cap the outcomes still bookable: a capacity of 0 SHALL block the pair, and a positive capacity SHALL cap spend at capacity times the pair's cost per outcome when that is below `max_spend_usd`.
+
+#### Scenario: Capacity above the spend cap
+- **WHEN** a limit sets $55 and capacity 12 for an ad at $9 per outcome
+- **THEN** the cap stays $55

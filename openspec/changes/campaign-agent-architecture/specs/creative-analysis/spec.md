@@ -26,7 +26,7 @@ For each visible completed A/B test the agent SHALL report both arms with spend,
 - **THEN** the finding credits the full ad, not the cup count, and proposes a test that isolates cup count
 
 ### Requirement: Propose testable follow-ups
-A proposed test SHALL name its arms, what varies, what stays fixed and a decision rule on both metrics. When the request gives prices it SHALL include `estimated_cost_usd`, `available_for_test_usd` and `fits_budget`, and when it gives a result date it SHALL include `fits_deadline` from delivery and reporting time.
+A proposed test SHALL name its arms, what varies, what stays fixed and a decision rule on both metrics. With prices it SHALL add `estimated_cost_usd`, `available_for_test_usd` and `fits_budget`. With a result date it SHALL add `fits_deadline`. When sample size, delivery rate or roster size limits the test, it SHALL state the per-arm sample size and the days needed.
 
 #### Scenario: Test does not fit
 - **WHEN** two $25 arms need $50 and $30 remains after rollout
@@ -38,3 +38,21 @@ When a case has segment metrics, the agent SHALL compute CTA clicks per 100 play
 #### Scenario: Strong later segment
 - **WHEN** the 4.0 to 7.8 second segment has the highest CTA rate
 - **THEN** the creative recommendation cites `00:04–00:07.8` and its segment report ID
+
+#### Scenario: Timing from delivery rate
+- **WHEN** each arm needs 40 outcomes at 8 per day plus 2 review days and results are due in 5 days
+- **THEN** the test needs 7 days and `fits_deadline` is false
+
+### Requirement: Check the media as served
+Creative checks SHALL use the asset as served, including any signed crop. For a crop, the agent SHALL check only the visible region and SHALL not credit details outside it.
+
+#### Scenario: Signed crop hides an address
+- **WHEN** a signed crop shows the top 76% of an image and the wrong store address sits in the bottom 24%
+- **THEN** the cropped asset passes the address rule and the uncropped asset fails it
+
+### Requirement: Recommend new creative explicitly
+A creative recommendation for creative that does not exist yet SHALL use `ad_variant_id: null` and name the existing ad or asset it starts from.
+
+#### Scenario: New opening scene
+- **WHEN** the plan proposes a new cut that no ad uses yet
+- **THEN** the recommendation has `ad_variant_id` null and its reason names the source asset

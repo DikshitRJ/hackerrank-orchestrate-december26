@@ -19,7 +19,7 @@ Every LLM and Laya response SHALL be cached by a hash of the model, request and 
 - **THEN** it writes an `output.csv` identical to the submitted file
 
 ### Requirement: Export traces and usage
-The run SHALL export one JSON trace per scored case to `code/traces/` and generate `evaluation/usage_report.md` with providers, models, call counts, input and output tokens, totals, per-request averages and estimated cost.
+The run SHALL export one JSON trace per scored case to `code/traces/` and generate `code/evaluation/usage_report.md` with providers, models, call counts, input and output tokens, totals, per-request averages and estimated cost.
 
 #### Scenario: Usage report totals
 - **WHEN** the usage report is generated

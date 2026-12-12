@@ -14,10 +14,10 @@
 
 ## 3. Engine
 
-- [ ] 3.1 [feat] Implement evidence resolution (eligible scopes, outcome precedence, distractor rows, metric statuses, secondary check, limit in force) with tests for every `evidence-resolution` scenario using case_37, case_62, case_63 and case_85 (importance: 5) (depends: 2.2) <!-- gh:#6 -->
+- [ ] 3.1 [feat] Implement evidence resolution (eligible scopes, outcome precedence, distractor rows, metric statuses, every secondary check, cohort bounds, delivery pooling, remaining capacity, contribution unit values, limit in force) with tests for every `evidence-resolution` scenario using case_37, case_59, case_62, case_63, case_85, case_429, case_642 and case_643 (importance: 5) (depends: 2.2) <!-- gh:#6 -->
 - [ ] 3.2 [feat] Implement the greedy solver with scope caps, ad limits and budget reconciliation; verify an integration test matches all 37 sample allocations and unallocated amounts (importance: 5) (depends: 3.1) <!-- gh:#7 -->
 - [ ] 3.3 [feat] Add solver modes for indivisible blocks, full-budget alternatives with contribution and incentive, shared caps, minimum outcomes and rollout-then-test; verify tests on case_59, case_63, case_82, case_139 and case_636/637 (importance: 5) (depends: 3.2, 4.1) <!-- gh:#8 -->
-- [ ] 3.4 [feat] Implement A/B analysis with arm pooling and element isolation, asked figures, test cost and timing, and video segment rates; verify tests on case_32, case_34, case_41 and case_636/637 (importance: 4) (depends: 3.1) <!-- gh:#9 -->
+- [ ] 3.4 [feat] Implement A/B analysis with arm pooling and element isolation, asked figures, test cost, sample size and timing, slot options, reference-delivery comparability, and video segment rates; verify tests on case_32, case_34, case_41 and case_636/637 (importance: 4) (depends: 3.1) <!-- gh:#9 -->
 
 ## 4. Request constraints
 
@@ -28,7 +28,7 @@
 ## 5. Media
 
 - [ ] 5.1 [feat] Implement `build-media-index` with ffmpeg frames at segment boundaries and every second and gemma4 descriptions with on-screen text, cached by file hash; verify all 88 assets have facts and a rerun makes no model calls (importance: 4) (depends: 1.1) <!-- gh:#13 -->
-- [ ] 5.2 [feat] Implement creative requirement checks with targeted questions, multiple frames and majority vote; verify case_78 excludes the black shoe ad and case_236 excludes the text-only ad (importance: 4) (depends: 4.1, 5.1) <!-- gh:#14 -->
+- [ ] 5.2 [feat] Implement creative requirement checks on the media as served (signed crops included), language checks, targeted questions, multiple frames and majority vote; verify case_78 excludes the black shoe ad, case_236 excludes the text-only ad and case_638/639 differ on the crop (importance: 4) (depends: 4.1, 5.1) <!-- gh:#14 -->
 
 ## 6. Observability
 

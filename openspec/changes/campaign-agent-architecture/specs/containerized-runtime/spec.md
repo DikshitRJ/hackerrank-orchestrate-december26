@@ -14,6 +14,10 @@ Run the database, seeding, agent, evaluator and optional local models with Docke
 ### Requirement: Configure model endpoints
 The stack SHALL read the LLM and decision model endpoints, keys and model names from environment variables, support a host Ollama, an Ollama service in an optional profile, or cloud endpoints, and keep secrets out of images and files.
 
+#### Scenario: README documents the run
+- **WHEN** a reviewer opens `code/README.md`
+- **THEN** it gives setup, the one command, replay versus live mode, the evaluator, model costs and sources of nondeterminism
+
 #### Scenario: Missing key in live mode
 - **WHEN** live mode starts without the LLM key
 - **THEN** the agent stops with a message naming the missing variable

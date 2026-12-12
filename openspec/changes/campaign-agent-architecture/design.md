@@ -47,7 +47,7 @@ Binaries: `seed`, `build-media-index`, `campaign-agent`, `evaluate`.
 Load once per campaign (30 campaigns) into memory, then process its cases sequentially in a stable order. Campaigns run as tokio tasks under a semaphore. Per case: S0 gather, S1 constraints, S2 evidence, S3 creative checks, S4 solve, S5 analyses, S6 narrative, S7 validate and log. S0 to S5 are pure functions of the bundle, the media cache and cached model answers.
 
 ### D4. Decision cascade
-1. Rules: regex and keyword parsers for each of the 11 request templates and the known limit-note phrasings.
+1. Rules: regex and keyword parsers for the request templates (11 large families cover about 380 cases; the rest form smaller families, including language and reference-delivery checks) and the known limit-note phrasings.
 2. Laya: one batched systemone call per case for whatever rules left open, with `choice` questions that spell out both sides (yes/no questions showed a low bias). Accept when confidence clears a threshold calibrated on rule-labelled items.
 3. LLM: rig agent with read-only tools plus `propose_constraint` and `exclude_pair`. The engine validates every proposal and re-solves.
 An unconsumed-fact check (every amount, date and ID in the question must bind to a constraint) routes new sentence patterns to tier 3 instead of silently ignoring them.
@@ -55,8 +55,11 @@ An unconsumed-fact check (every amount, date and ID in the question must bind to
 ### D5. Solver modes
 `greedy_efficiency` (default), `indivisible_block`, `full_budget_alternatives` and `rollout_then_test`. All share constraint groups: scope caps, ad limits in force, shared caps and the budget. Ties break by metric, ad ID, then scope ID.
 
+### D5b. Evidence edge cases
+Net value uses the signed contribution in force minus the incentive when `outcome_value_usd` is empty. Every stated secondary check gates funding; the output row reports the request's named metric. Fixed cohorts with unresolved items get best and worst case rates. Deliveries of one ad and scope are pooled only under one event and measurement definition with no duplicate warning. `remaining_capacity` 0 blocks a pair.
+
 ### D6. Media facts
-Index all 88 assets once with local gemma4 through Ollama: image descriptions; video frames at every segment boundary and each second, with on-screen text. For each distinct creative requirement found in limit notes and questions, ask targeted questions on the relevant frames, sampled three times and settled by majority. Cache by file hash in `code/media_index/`.
+Index all 88 assets once with local gemma4 through Ollama: image descriptions; video frames at every segment boundary and each second, with on-screen text. For each distinct creative requirement found in limit notes and questions, ask targeted questions on the relevant frames, sampled three times and settled by majority. Cache by file hash in `code/media_index/`. Signed crops are applied with ffmpeg before the targeted questions, so checks see the media as served.
 
 ### D7. Narrative with guard rails
 The writer gets a compact fact pack (computed metrics, decisions, asked figures, citations) and returns structured slots, not free JSON. Validators check that every number appears in the facts, every ID exists and was visible, and every sub-question extracted in S1 is answered. One retry, then templates. Style follows the samples: two to four short sentences that name the chosen ad, the metric, the secondary result and why money stays unallocated.
