@@ -864,6 +864,7 @@ dependencies = [
  "ca-core",
  "ca-data",
  "ca-spec",
+ "chrono",
  "csv",
  "serde",
  "serde_json",
