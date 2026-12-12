@@ -858,6 +858,11 @@ name = "ca-engine"
 version = "0.1.0"
 dependencies = [
  "ca-core",
+ "ca-data",
+ "ca-spec",
+ "csv",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -898,6 +903,7 @@ name = "ca-spec"
 version = "0.1.0"
 dependencies = [
  "ca-core",
+ "serde",
 ]
 
 [[package]]
