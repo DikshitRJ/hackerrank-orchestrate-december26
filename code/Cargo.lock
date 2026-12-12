@@ -835,7 +835,10 @@ dependencies = [
  "csv",
  "rusqlite",
  "serde",
+ "serde_json",
+ "sha2 0.11.3",
  "sqlx",
+ "thiserror",
  "tokio",
  "tracing",
 ]
