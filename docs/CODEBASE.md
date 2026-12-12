@@ -39,7 +39,7 @@
 | `ca-engine` | Evidence, solver modes, analyses | |
 | `ca-store` | `run`, `eval`, `cache` schemas, replay | |
 | `ca-output` | Contract types, CSV writer | |
-| `ca-agent` | rig tools, writer, validators, run loop | `campaign-agent` |
+| `ca-agent` | rig tools, writer, validators, run loop, adversarial review | `campaign-agent`, `adversarial-review` |
 | `ca-eval` | Independent checks, report | `evaluate` |
 
 ## Module boundaries
@@ -68,6 +68,7 @@ Rules:
 | `cargo run --manifest-path code/Cargo.toml -p ca-media --bin build-media-index` | Describe media once |
 | `cargo run --manifest-path code/Cargo.toml -p ca-decide --bin calibrate-decide` | Report decision accuracy by confidence |
 | `cargo run --manifest-path code/Cargo.toml -p ca-agent --bin campaign-agent` | Write `output.csv` |
+| `cargo run --manifest-path code/Cargo.toml -p ca-agent --bin adversarial-review` | Write `code/evaluation/adversarial_review.md` |
 | `cargo run --manifest-path code/Cargo.toml -p ca-eval --bin evaluate` | Write `code/evaluation/evaluation.md` |
 
 Run them from the repository root, so the default paths (`dataset/`, `output.csv`) resolve.
