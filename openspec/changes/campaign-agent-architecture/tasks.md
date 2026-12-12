@@ -48,7 +48,7 @@
 
 ## 9. Integration and delivery
 
-- [ ] 9.1 [build] Add the `seed`, `agent`, `evaluate`, `media-index` and optional `ollama` compose services with host Ollama by default; verify `docker compose up` on a fresh checkout writes `output.csv`, `evaluation.md` and `usage_report.md` (importance: 3) (depends: 7.3, 8.1) <!-- gh:#22 -->
+- [x] 9.1 [build] Add the `seed`, `agent`, `evaluate`, `media-index` and optional `ollama` compose services with host Ollama by default; verify `docker compose up` on a fresh checkout writes `output.csv`, `evaluation.md` and `usage_report.md` (importance: 3) (depends: 7.3, 8.1) <!-- gh:#22 -->
 - [x] 9.2 [docs] Write the solution README (setup, one command, comparison use, evaluator, nondeterminism, cost), module AGENTS.md files and `docs/`; verify the documented commands run as written (importance: 3) (depends: 9.1) <!-- gh:#23 -->
 - [x] 9.3 [chore] Run the full scored set, the evaluator and the usage report, and add packaging scripts for `code.zip` and `chat_transcript.zip`; verify the contract check passes on 500 rows and both archives list the required entries (importance: 4) (depends: 9.2) <!-- gh:#24 -->
 
