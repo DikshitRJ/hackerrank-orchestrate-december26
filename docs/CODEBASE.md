@@ -39,7 +39,7 @@
 | `ca-engine` | Evidence, solver modes, analyses | |
 | `ca-store` | `run`, `eval`, `cache` schemas, replay | |
 | `ca-output` | Contract types, CSV writer | |
-| `ca-agent` | rig tools, writer, validators, run loop, adversarial review | `campaign-agent`, `adversarial-review` |
+| `ca-agent` | rig tools, writer, validators, run loop, adversarial review | `campaign-agent`, `usage-report`, `adversarial-review` |
 | `ca-eval` | Independent checks, report | `evaluate` |
 
 ## Module boundaries
