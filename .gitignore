@@ -1,0 +1,22 @@
+# Submission artifacts and transcripts stay out of version control (SUBMISSION.md).
+/log.txt
+/output.csv
+/code.zip
+/chat_transcript.zip
+/agent-trace/
+/agent-trace.zip
+/submission-stage/
+
+# Local run state
+code/.cache/
+code/traces/
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
