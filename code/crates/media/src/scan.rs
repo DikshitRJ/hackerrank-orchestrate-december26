@@ -22,6 +22,15 @@ impl Kind {
         }
     }
 
+    /// Parses `image` or `video`.
+    pub fn parse(s: &str) -> Option<Kind> {
+        match s {
+            "image" => Some(Kind::Image),
+            "video" => Some(Kind::Video),
+            _ => None,
+        }
+    }
+
     fn from_path(path: &Path) -> Option<Kind> {
         let ext = path.extension()?.to_str()?.to_ascii_lowercase();
         match ext.as_str() {

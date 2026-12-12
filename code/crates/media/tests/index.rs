@@ -1,6 +1,6 @@
 //! Builds a media index with a fake vision model and checks rows, resume and skip behaviour.
 
-use ca_media::build::{Options, build};
+use ca_media::build::{NoProgress, Options, build};
 use ca_media::scan::{Kind, scan};
 use ca_media::store::Store;
 use ca_media::vision::{Describer, Description};
@@ -63,7 +63,7 @@ async fn indexes_then_skips_unchanged_assets() -> Result<(), Box<dyn std::error:
         ..Options::default()
     };
 
-    let first = build(&dataset_dir(), &store, &fake, &opts).await?;
+    let first = build(&dataset_dir(), &store, &fake, &opts, &NoProgress).await?;
     assert_eq!((first.assets, first.indexed), (1, 1));
     let (assets, frames) = store.counts()?;
     assert_eq!(assets, 1);
@@ -73,22 +73,27 @@ async fn indexes_then_skips_unchanged_assets() -> Result<(), Box<dyn std::error:
     );
     assert_eq!(fake.calls.get() as u64, frames);
 
-    let second = build(&dataset_dir(), &store, &fake, &opts).await?;
+    let second = build(&dataset_dir(), &store, &fake, &opts, &NoProgress).await?;
     assert_eq!((second.skipped, second.calls), (1, 0));
     Ok(())
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn indexes_a_still_image() -> Result<(), Box<dyn std::error::Error>> {
+async fn indexes_only_images_when_asked() -> Result<(), Box<dyn std::error::Error>> {
     let dir = tempfile::tempdir()?;
     let store = Store::open(&dir.path().join("media_index.sqlite"))?;
     let fake = Fake { calls: Cell::new(0) };
     let opts = Options {
-        only: Some("air-monarch-work".into()),
+        only: Some("bring-your-phone".into()),
+        kind: Some(Kind::Image),
         ..Options::default()
     };
-    let sum = build(&dataset_dir(), &store, &fake, &opts).await?;
-    assert_eq!((sum.indexed, sum.calls), (1, 1));
+    let sum = build(&dataset_dir(), &store, &fake, &opts, &NoProgress).await?;
+    assert_eq!(
+        (sum.assets, sum.indexed, sum.calls),
+        (1, 1, 1),
+        "the kind filter drops the video"
+    );
     assert_eq!(store.counts()?, (1, 0));
     Ok(())
 }

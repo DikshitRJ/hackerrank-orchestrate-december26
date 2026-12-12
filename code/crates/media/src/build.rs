@@ -17,6 +17,8 @@ pub struct Options {
     pub only: Option<String>,
     /// Stop after this many assets that needed work.
     pub limit: Option<usize>,
+    /// Index only this kind of asset.
+    pub kind: Option<Kind>,
     /// Spacing of regular video frames in milliseconds.
     pub step_ms: u64,
     /// Widest frame sent to the model, in pixels.
@@ -31,6 +33,7 @@ impl Default for Options {
             force: false,
             only: None,
             limit: None,
+            kind: None,
             step_ms: 1_000,
             frame_width: 512,
             image_width: 1_024,
@@ -49,6 +52,26 @@ pub struct Summary {
     pub indexed: usize,
     /// Model calls made in this run.
     pub calls: usize,
+}
+
+/// Receives progress of a run; [`NoProgress`] ignores it.
+pub trait Progress {
+    /// Called once with the number of model calls the run needs.
+    fn start(&self, total_calls: u64);
+    /// Called after each finished model call, with the asset or frame it described.
+    fn advance(&self, label: &str);
+    /// Called once when the run ends without error.
+    fn finish(&self);
+}
+
+/// A [`Progress`] that reports nothing.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct NoProgress;
+
+impl Progress for NoProgress {
+    fn start(&self, _total_calls: u64) {}
+    fn advance(&self, _label: &str) {}
+    fn finish(&self) {}
 }
 
 /// Reads video segment bounds per media path from the dataset.
@@ -106,6 +129,7 @@ fn reasons_text(f: &FramePlan) -> String {
 /// * `store` - the open media index.
 /// * `describer` - the vision model.
 /// * `opts` - run options.
+/// * `progress` - receives the planned model calls and one tick per finished call.
 ///
 /// # Returns
 /// Run totals.
@@ -117,6 +141,7 @@ pub async fn build<D: Describer>(
     store: &Store,
     describer: &D,
     opts: &Options,
+    progress: &impl Progress,
 ) -> Result<Summary> {
     let model = describer.model().to_owned();
     store.put_meta("model", &model)?;
@@ -128,20 +153,50 @@ pub async fn build<D: Describer>(
     let assets: Vec<Asset> = scan(dataset_dir)?
         .into_iter()
         .filter(|a| opts.only.as_deref().is_none_or(|o| a.media_path.contains(o)))
+        .filter(|a| opts.kind.is_none_or(|k| a.kind == k))
         .collect();
     let mut sum = Summary {
         assets: assets.len(),
         ..Summary::default()
     };
+    // Pre-pass: find the assets that need work and count the model calls they need.
+    let mut pending: Vec<(&Asset, ffmpeg::Probe, Vec<FramePlan>)> = Vec::new();
+    let mut total_calls = 0u64;
     for asset in &assets {
         if !opts.force && store.is_current(&asset.media_path, &asset.sha256, &model, PROMPT_VERSION)? {
             sum.skipped += 1;
             continue;
         }
-        if opts.limit.is_some_and(|l| sum.indexed >= l) {
+        if opts.limit.is_some_and(|l| pending.len() >= l) {
             break;
         }
         let probe = ffmpeg::probe(&asset.file).await?;
+        let frames = match asset.kind {
+            Kind::Image => {
+                total_calls += 1;
+                Vec::new()
+            }
+            Kind::Video => {
+                let bounds = segments.get(&asset.media_path).map(Vec::as_slice).unwrap_or(&[]);
+                let frames = plan_frames(probe.duration_ms.unwrap_or(0), opts.step_ms, bounds);
+                for f in &frames {
+                    let stored = !opts.force
+                        && store.has_frame(
+                            &asset.media_path,
+                            f.t_ms,
+                            &asset.sha256,
+                            &model,
+                            PROMPT_VERSION,
+                        )?;
+                    total_calls += u64::from(!stored);
+                }
+                frames
+            }
+        };
+        pending.push((asset, probe, frames));
+    }
+    progress.start(total_calls);
+    for (asset, probe, frames) in pending {
         let mut row = AssetRow {
             media_path: &asset.media_path,
             brand_dir: brand_dir(&asset.media_path),
@@ -166,24 +221,22 @@ pub async fn build<D: Describer>(
                 let jpeg = ffmpeg::frame_jpeg(&asset.file, None, opts.image_width).await?;
                 let d = describer.describe(&jpeg, IMAGE_PROMPT).await?;
                 sum.calls += 1;
+                progress.advance(&asset.media_path);
                 facts_text = serde_json::to_string(&d.facts)?;
                 summary_text = d.facts["summary"].as_str().map(str::to_owned);
                 row.facts_json = Some(&facts_text);
                 row.summary = summary_text.as_deref();
                 row.input_tokens = d.input_tokens;
                 row.output_tokens = d.output_tokens;
-                tracing::info!(path = %asset.media_path, "image indexed");
+                tracing::debug!(path = %asset.media_path, "image indexed");
             }
             Kind::Video => {
-                let duration = probe.duration_ms.unwrap_or(0);
-                row.duration_ms = Some(duration);
+                row.duration_ms = Some(probe.duration_ms.unwrap_or(0));
                 if opts.force {
                     store.drop_stale_frames(&asset.media_path, "", "", "")?;
                 } else {
                     store.drop_stale_frames(&asset.media_path, &asset.sha256, &model, PROMPT_VERSION)?;
                 }
-                let bounds = segments.get(&asset.media_path).map(Vec::as_slice).unwrap_or(&[]);
-                let frames = plan_frames(duration, opts.step_ms, bounds);
                 for f in &frames {
                     if store.has_frame(&asset.media_path, f.t_ms, &asset.sha256, &model, PROMPT_VERSION)? {
                         continue;
@@ -191,6 +244,7 @@ pub async fn build<D: Describer>(
                     let jpeg = ffmpeg::frame_jpeg(&asset.file, Some(f.t_ms), opts.frame_width).await?;
                     let d = describer.describe(&jpeg, FRAME_PROMPT).await?;
                     sum.calls += 1;
+                    progress.advance(&format!("{} @ {} ms", asset.media_path, f.t_ms));
                     let facts = serde_json::to_string(&d.facts)?;
                     let text = d
                         .facts
@@ -215,11 +269,12 @@ pub async fn build<D: Describer>(
                 row.frame_count = frames.len();
                 row.input_tokens = i;
                 row.output_tokens = o;
-                tracing::info!(path = %asset.media_path, frames = frames.len(), "video indexed");
+                tracing::debug!(path = %asset.media_path, frames = frames.len(), "video indexed");
             }
         }
         store.put_asset(&row)?;
         sum.indexed += 1;
     }
+    progress.finish();
     Ok(sum)
 }

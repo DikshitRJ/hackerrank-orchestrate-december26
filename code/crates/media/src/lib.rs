@@ -24,7 +24,7 @@ pub mod vision;
 pub const DEFAULT_INDEX_PATH: &str = "code/media_index/media_index.sqlite";
 
 /// Version of the prompts; a change re-indexes every asset.
-pub const PROMPT_VERSION: &str = "v1";
+pub const PROMPT_VERSION: &str = "v2";
 
 /// Errors of the media crate.
 #[derive(Debug, thiserror::Error)]

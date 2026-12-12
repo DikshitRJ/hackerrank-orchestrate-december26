@@ -1,7 +1,7 @@
 //! Vision model access: the [`Describer`] trait and an OpenAI-compatible client.
 //!
 //! The client sends one JPEG per request to `POST {base_url}/chat/completions` with temperature 0,
-//! a fixed seed, thinking turned off and a JSON response format.
+//! a fixed seed and a JSON response format. Thinking is off unless [`OpenAiVision::with_thinking`] turns it on.
 
 use crate::{MediaError, Result};
 use base64::Engine;
@@ -9,13 +9,20 @@ use ca_core::config::Endpoint;
 use serde_json::{Value, json};
 use std::time::Duration;
 
-/// Prompt for still images. Keys feed creative requirement checks.
-pub const IMAGE_PROMPT: &str = "You index ad creatives for compliance checks. Describe only what is visible. \
-Return JSON with keys: summary (one sentence); objects (list); dominant_colors (list); \
-product_colors (object: product part to colour, for example upper, sole, logo); \
-on_screen_text (list of {text, position}); position is vertical top|middle|bottom plus horizontal left|center|right; \
-copy text exactly, including addresses and prices; people (list); setting (string); logos (list); \
-ui_elements (list of app screens, buttons, pickers or menus, each with what it shows).";
+/// Prompt for still images. Asks for a full description and the call to action (CTA).
+pub const IMAGE_PROMPT: &str = "You index one ad creative for compliance checks. Look at the whole image carefully. \
+Describe only what is visible; never guess hidden details. Return one JSON object with these keys: \
+summary (2 to 4 sentences: what the ad shows, the product, the layout and the message); \
+brand (string or null); product (what is advertised, or null); \
+objects (list of visible items); dominant_colors (list); \
+product_colors (object: each product part to its colour, for example upper, sole, logo, laces, body, strap); \
+on_screen_text (list of {text, position, role}; copy every text exactly, including addresses, prices, dates and fine print; \
+position is top|middle|bottom plus left|center|right; role is headline|body|offer|price|legal|logo|cta|label|other); \
+cta (object: present true|false, text exactly as shown or null, kind button|text|link|badge|none, position, \
+prominence high|medium|low|none); offer (discount, price or promotion as shown, or null); \
+people (list of short descriptions: count, age group, activity); setting (string); logos (list); \
+ui_elements (list of app screens, buttons, pickers, maps or menus, each with what it shows); \
+quality_notes (list: blur, cropping, unreadable or cut-off text, if any).";
 
 /// Prompt for one video frame. Kept short: frames are most of the model calls.
 pub const FRAME_PROMPT: &str = "Describe this video ad frame. Only visible facts. Be brief. \
@@ -55,6 +62,7 @@ pub trait Describer {
 pub struct OpenAiVision {
     endpoint: Endpoint,
     http: reqwest::Client,
+    think: bool,
 }
 
 impl OpenAiVision {
@@ -69,22 +77,34 @@ impl OpenAiVision {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(600))
             .build()?;
-        Ok(Self { endpoint, http })
+        Ok(Self {
+            endpoint,
+            http,
+            think: false,
+        })
+    }
+
+    /// Turns model thinking on or off. Thinking reads small text better and costs about twice the time.
+    pub fn with_thinking(mut self, think: bool) -> Self {
+        self.think = think;
+        self
     }
 
     async fn call(&self, jpeg: &[u8], prompt: &str) -> Result<Description> {
         let image = base64::engine::general_purpose::STANDARD.encode(jpeg);
-        let body = json!({
+        let mut body = json!({
             "model": self.endpoint.model,
             "temperature": 0,
             "seed": 7,
-            "reasoning_effort": "none",
             "response_format": {"type": "json_object"},
             "messages": [{"role": "user", "content": [
                 {"type": "text", "text": prompt},
                 {"type": "image_url", "image_url": {"url": format!("data:image/jpeg;base64,{image}")}}
             ]}]
         });
+        if !self.think {
+            body["reasoning_effort"] = json!("none");
+        }
         let url = format!(
             "{}/chat/completions",
             self.endpoint.base_url.trim_end_matches('/')
