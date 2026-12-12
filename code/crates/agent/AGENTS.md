@@ -7,7 +7,7 @@
   - `row.rs`: allocations, metrics and evidence references, plus the template text.
   - `constraints.rs`: requirement checks (Laya, then the LLM) and quoted exclusions for unbound sentences.
   - `narrative.rs`: the LLM draft, its validation, one retry, and the template fallback.
-  - `llm.rs`: rig Chat Completions client with a response cache (`code/cache/llm/<sha256>.json`).
+  - `llm.rs`: rig Chat Completions client with a response cache (`code/recordings/llm/<sha256>.json`).
   - `validate.rs`: number and record ID checks.
   - `prompts/`: system prompts.
 - Rules:

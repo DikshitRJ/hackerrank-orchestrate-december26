@@ -65,4 +65,4 @@ Thumbs.db
 
 # Agent run outputs (packaged into code.zip, not versioned)
 code/traces/
-code/cache/
+code/recordings/

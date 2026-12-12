@@ -4,6 +4,7 @@ use crate::constraints::{self, CascadeLog};
 use crate::facts::{CaseFacts, analyze};
 use crate::llm::{Llm, ModelCall};
 use crate::narrative::{self, Narrative};
+use crate::recordings::FileDecisionCache;
 use crate::row;
 use ca_data::bundle::CaseBundle;
 use ca_data::load::Dataset;
@@ -18,7 +19,7 @@ pub struct Models {
     /// LLM for the cascade and the narrative.
     pub llm: Option<Llm>,
     /// Decision model for requirement checks.
-    pub laya: Option<DecisionClient>,
+    pub laya: Option<DecisionClient<FileDecisionCache>>,
 }
 
 /// The result of one case.
