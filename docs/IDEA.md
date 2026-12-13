@@ -1,5 +1,9 @@
 # Idea
 
+## The approach in one paragraph
+
+The agent does not search for the best possible plan. The reference plans come from a fixed rule, so the agent copies that rule in code. For each request it keeps the (ad, market) pairs that the client may fund at the cutoff date and that have settled reports, pass the secondary limit and meet the creative requirements. It ranks them by the client's primary metric, for example the lowest cost per outcome. Then it funds them in that order. Each pair gets the smallest of its ad limit, the market's room, the room left under any shared cap and the budget left. Whatever no pair can take stays unallocated. A shared cap is a limit on this fill, not something to optimize. With a budget and no other limits, this fill already buys the most outcomes. With shared caps, an optimizer could find a different split, but the reference plans use the fill, and the rule matches all 37 worked samples. A real search runs in one mode only: fixed booking options, which are bought whole. There the agent tries every legal combination and keeps the best one within the budget, the caps and the rate limit. Models never choose amounts. They answer only reading questions, such as whether a video shows a required step, and code checks every answer.
+
 ## Problem
 
 - Input: 500 scored requests in `dataset/marketing_requests.csv`, 8 SQLite tables, 30 campaign briefs, 88 media files.
