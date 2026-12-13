@@ -44,6 +44,8 @@ docker compose up --build
 
 Compose starts Postgres, seeds it from every SQLite file in `dataset/` and from the media index, and then runs the agent and the evaluator. When `DATABASE_URL` is set, the agent reads the dataset from Postgres and logs each run, case trace and model call to the `run` schema. The usage report then checks its totals against those rows.
 
+Compose runs live by default. Set `CAMPAIGN_MODE=replay` to reproduce the submission from the recordings with no model calls. Containers reach the models through `COMPOSE_*_BASE_URL`, then the host `*_BASE_URL`, then the host Ollama. A `localhost` URL needs a `COMPOSE_*` value, because `localhost` inside a container is the container.
+
 ## Run live
 
 Remove `--replay` to call the models. Live runs record every reply in `code/recordings/`, so the next replay is offline. Useful flags:
