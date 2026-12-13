@@ -1,0 +1,12 @@
+{
+  "cases_min": 500,
+  "unparsed_sentences_max": 310,
+  "flags_max": 15,
+  "zero_funded_max": 18,
+  "rejected_exclusions_max": 10,
+  "kept_close_calls_max": 1,
+  "template_narratives_max": 1,
+  "rejected_drafts_max": 10,
+  "cache_hit_rate_min": 0.99,
+  "total_funded_usd_min": 61000
+}
