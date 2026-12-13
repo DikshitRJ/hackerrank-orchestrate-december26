@@ -84,11 +84,23 @@ impl CaseBundle {
             .collect();
         let scope_ids: BTreeSet<String> = scopes.iter().map(|s| s.scope_id.clone()).collect();
         let referenced_deliveries = delivery_mentions(&request.question);
+        // Peer ads of the same campaign: their visible deliveries are reference records the
+        // writer may cite when the request names the peer. They never form fundable pairs,
+        // because pairs come from the case scopes only.
+        let peer_ads: BTreeSet<&str> = ds
+            .ads
+            .iter()
+            .filter(|a| a.campaign_id == request.campaign_id && a.ad_source == "peer")
+            .map(|a| a.ad_id.as_str())
+            .collect();
         let deliveries: Vec<Delivery> = ds
             .deliveries
             .iter()
             .filter(|d| {
-                scope_ids.contains(d.scope_id.as_str()) || referenced_deliveries.contains(&d.delivery_id)
+                scope_ids.contains(d.scope_id.as_str())
+                    || referenced_deliveries.contains(&d.delivery_id)
+                    || (peer_ads.contains(d.ad_id.as_str())
+                        && d.delivery_date.as_deref().is_some_and(|x| x <= as_of))
             })
             .cloned()
             .collect();

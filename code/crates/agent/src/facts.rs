@@ -205,6 +205,30 @@ impl CaseFacts {
             })
             .collect();
         rows.sort_by_key(|x| std::cmp::Reverse(x.0));
-        rows.into_iter().take(8).map(|(_, v)| v).collect()
+        // Rank by outcomes overall and within each region, so "the stronger" or "the highest"
+        // record the request names can be read off directly.
+        let ranked: Vec<Value> = rows
+            .iter()
+            .enumerate()
+            .map(|(i, (n, v))| {
+                let region = v["region"].clone();
+                let in_region = rows
+                    .iter()
+                    .filter(|(m, w)| w["region"] == region && m > n)
+                    .count()
+                    + 1;
+                let mut v = v.clone();
+                v["outcome_rank_overall"] = json!(i + 1);
+                v["outcome_rank_in_region"] = json!(in_region);
+                v
+            })
+            .collect();
+        // Keep the eight strongest, plus every peer delivery (they often have no outcome count).
+        ranked
+            .into_iter()
+            .enumerate()
+            .filter(|(i, v)| *i < 8 || v["ad_source"] == "peer")
+            .map(|(_, v)| v)
+            .collect()
     }
 }
