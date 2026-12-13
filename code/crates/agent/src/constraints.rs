@@ -424,63 +424,133 @@ async fn closest_ad(
             fail_unresolved(verdicts);
             continue;
         }
-        let mut criteria: BTreeMap<String, String> =
-            ads.iter().map(|a| ((*a).clone(), ad_text(f, a))).collect();
-        criteria.insert(
-            "none".into(),
-            "No ad carries the required wording or theme at all.".into(),
-        );
-        let mut qs = BTreeMap::new();
-        qs.insert(
-            "closest".to_owned(),
-            Question::Choice {
-                instructions: "Which ad's copy and creative match the placement requirement best?".into(),
-                criteria,
-            },
-        );
-        let state = format!("Requirement: {}", r.text);
-        match client.decide(&state, &qs).await {
-            Ok(resp) => {
-                calls.push(ModelCall {
-                    provider: client.provider().into(),
-                    model: client.model().into(),
-                    purpose: "requirement_compare".into(),
-                    request_hash: String::new(),
-                    input_tokens: resp.usage.as_ref().map_or(0, |u| u.input_tokens),
-                    output_tokens: 0,
-                    cached: resp.cached,
-                    ms: 0,
-                });
-                // The winner must top "none" and hold the threshold share of the probability
-                // given to ads: a clear pick among them, even when "none" takes some weight.
-                if let Some(Answer::Choice {
-                    choice,
-                    probabilities,
-                    ..
-                }) = resp.answers.get("closest")
-                {
-                    let share = winner_share(choice, probabilities, &ads);
-                    if let Some(share) = share.filter(|v| *v >= THRESHOLD) {
-                        verdicts.insert(
-                            (choice.clone(), ri),
-                            (
-                                true,
-                                "decision_model".into(),
-                                format!("closest match of {} ads, share {share:.2}", ads.len()),
-                            ),
-                        );
-                        fail_unresolved(verdicts);
-                    } else {
-                        log.decisions.push(format!(
-                            "decision_model: closest to requirement [{ri}] is {choice} (share {:.2}); verdicts kept",
-                            share.unwrap_or(0.0)
-                        ));
+        let texts: BTreeMap<String, String> = ads.iter().map(|a| ((*a).clone(), ad_text(f, a))).collect();
+        let mut picks: Vec<(String, Option<f64>)> = Vec::new();
+        for (k, (instructions, none, state)) in PHRASINGS.iter().enumerate() {
+            // A clear first answer settles it; a close call asks the other phrasings too.
+            if k == 1
+                && picks
+                    .first()
+                    .is_none_or(|(_, s)| s.is_some_and(|v| v >= THRESHOLD))
+            {
+                break;
+            }
+            let mut criteria = texts.clone();
+            criteria.insert("none".into(), (*none).into());
+            let mut qs = BTreeMap::new();
+            qs.insert(
+                "closest".to_owned(),
+                Question::Choice {
+                    instructions: (*instructions).into(),
+                    criteria,
+                },
+            );
+            match client.decide(&format!("{state}{}", r.text), &qs).await {
+                Ok(resp) => {
+                    calls.push(ModelCall {
+                        provider: client.provider().into(),
+                        model: client.model().into(),
+                        purpose: "requirement_compare".into(),
+                        request_hash: String::new(),
+                        input_tokens: resp.usage.as_ref().map_or(0, |u| u.input_tokens),
+                        output_tokens: 0,
+                        cached: resp.cached,
+                        ms: 0,
+                    });
+                    if let Some(Answer::Choice {
+                        choice,
+                        probabilities,
+                        ..
+                    }) = resp.answers.get("closest")
+                    {
+                        picks.push((choice.clone(), winner_share(choice, probabilities, &ads)));
                     }
                 }
+                Err(e) => {
+                    log.rejected.push(format!("decision model: {e}"));
+                    break;
+                }
             }
-            Err(e) => log.rejected.push(format!("decision model: {e}")),
+        }
+        let Some((first, first_share)) = picks.first().cloned() else {
+            continue;
+        };
+        // The winner must top "none" and hold the threshold share of the probability given to
+        // ads, or win every phrasing of a close call with more than half of it.
+        let settled = match first_share.filter(|v| *v >= THRESHOLD) {
+            Some(share) => Some((
+                first.clone(),
+                format!("closest match of {} ads, share {share:.2}", ads.len()),
+            )),
+            None => consensus(&picks).map(|(ad, mean)| {
+                (
+                    ad,
+                    format!(
+                        "closest match of {} ads in all {} phrasings, mean share {mean:.2}",
+                        ads.len(),
+                        picks.len()
+                    ),
+                )
+            }),
+        };
+        match settled {
+            Some((ad, why)) => {
+                verdicts.insert((ad, ri), (true, "decision_model".into(), why));
+                fail_unresolved(verdicts);
+            }
+            None => log.decisions.push(format!(
+                "decision_model: closest to requirement [{ri}] is {first} (share {:.2}; phrasings {}); verdicts kept",
+                first_share.unwrap_or(0.0),
+                picks
+                    .iter()
+                    .map(|(c, s)| format!("{c} {:.2}", s.unwrap_or(0.0)))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )),
         }
     }
+}
+
+/// Phrasings of the comparison question: instructions, the "none" option and the state prefix.
+/// The first is the original question, so its recorded answers stay valid.
+const PHRASINGS: [(&str, &str, &str); 3] = [
+    (
+        "Which ad's copy and creative match the placement requirement best?",
+        "No ad carries the required wording or theme at all.",
+        "Requirement: ",
+    ),
+    (
+        "Which ad's copy and creative does this placement requirement describe most closely?",
+        "The requirement describes none of these ads.",
+        "Placement requirement: ",
+    ),
+    (
+        "A placement reviewer must approve exactly the ad that this requirement asks for. Which ad is it?",
+        "The reviewer would approve none of these ads.",
+        "The shipped creative must use: ",
+    ),
+];
+
+/// Settles a close comparison by self-consistency: every phrasing names the same ad, and each
+/// gives it more than half of the ad probability.
+///
+/// # Arguments
+/// * `picks` - per phrasing, the chosen option and its share of the ad probability (`None` when
+///   "none" won).
+///
+/// # Returns
+/// The ad and its mean share, or `None` without at least three agreeing picks.
+fn consensus(picks: &[(String, Option<f64>)]) -> Option<(String, f64)> {
+    let (first, _) = picks.first()?;
+    if picks.len() < PHRASINGS.len()
+        || picks
+            .iter()
+            .any(|(c, s)| c != first || s.is_none_or(|v| v <= 0.5))
+    {
+        return None;
+    }
+    let mean = picks.iter().filter_map(|(_, s)| *s).sum::<f64>() / picks.len() as f64;
+    Some((first.clone(), mean))
 }
 /// The share of the ad probability that the chosen ad holds, or `None` when "none" won.
 ///
@@ -501,7 +571,25 @@ fn winner_share(choice: &str, probabilities: &BTreeMap<String, f64>, ads: &[&Str
 
 #[cfg(test)]
 mod closest_tests {
-    use super::winner_share;
+    use super::{consensus, winner_share};
+
+    #[test]
+    fn a_close_call_settles_only_when_every_phrasing_agrees() {
+        let pick = |c: &str, s: f64| (c.to_owned(), Some(s));
+        let agree = [pick("ad_131", 0.65), pick("ad_131", 0.7), pick("ad_131", 0.8)];
+        assert_eq!(consensus(&agree).map(|(a, _)| a), Some("ad_131".to_owned()));
+        assert!(consensus(&[pick("ad_131", 0.65), pick("ad_132", 0.7), pick("ad_131", 0.8)]).is_none());
+        assert!(consensus(&[pick("ad_131", 0.65), pick("ad_131", 0.5), pick("ad_131", 0.8)]).is_none());
+        assert!(
+            consensus(&[
+                pick("ad_131", 0.65),
+                ("none".to_owned(), None),
+                pick("ad_131", 0.8)
+            ])
+            .is_none()
+        );
+        assert!(consensus(&agree[..2]).is_none());
+    }
     use std::collections::BTreeMap;
 
     fn probs(p: &[(&str, f64)]) -> BTreeMap<String, f64> {
