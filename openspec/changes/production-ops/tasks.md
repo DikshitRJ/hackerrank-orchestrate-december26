@@ -5,7 +5,7 @@
 
 ## 2. Capabilities
 
-- [ ] 2.1 [feat] guard: spend policy, approval queue, dry run and kill switch (importance: 5) (depends: 1.1) <!-- gh:#64 -->
+- [x] 2.1 [feat] guard: spend policy, approval queue, dry run and kill switch (importance: 5) (depends: 1.1) <!-- gh:#64 -->
 - [ ] 2.2 [feat] queue: durable jobs with retries, idempotency and report-triggered replans (importance: 4) (depends: 1.1) <!-- gh:#65 -->
 - [ ] 2.3 [feat] flags: import trace flags into a review queue; resolved flags join the golden set (importance: 4) (depends: 1.1) <!-- gh:#66 -->
 - [ ] 2.4 [feat] monitor: run metrics, thresholds and a plan-diff release gate (importance: 4) (depends: 1.1) <!-- gh:#67 -->
