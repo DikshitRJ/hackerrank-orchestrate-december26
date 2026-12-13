@@ -248,7 +248,7 @@ async fn main() -> Result<()> {
         let mut mt = Tally::default();
         let mrows: BTreeMap<(String, String), Tally> = media
             .iter()
-            .map(|(m, t)| (("ollama".to_owned(), m.clone()), *t))
+            .map(|(m, t)| (("openai-compatible".to_owned(), m.clone()), *t))
             .collect();
         for t in mrows.values() {
             mt.merge(t);
@@ -286,7 +286,16 @@ async fn main() -> Result<()> {
         s,
         "- Calls served from the response cache are counted with the tokens of the recorded call; they cost nothing again."
     )?;
-    writeln!(s, "- The decision model (systemone) reports input tokens only.")?;
+    if total.calls > 0 && total.cached == total.calls {
+        writeln!(
+            s,
+            "- Every call of this run came from the recordings of earlier live runs, so it made no new paid call. The tokens and costs above are those of the recorded calls: what the same run costs from an empty cache."
+        )?;
+    }
+    writeln!(
+        s,
+        "- The decision model (OpenAI Decisions API or Laya) reports input tokens only, so its output tokens are 0."
+    )?;
     if let Some(run) = usage.run_id
         && let Some(line) = sql_check(run, &total).await?
     {

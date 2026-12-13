@@ -33,12 +33,13 @@ The agent reads the stored descriptions; a run makes no vision calls.
 
 | Provider | Model | Calls | From cache | Input tokens | Output tokens | Total tokens | Est. cost (USD) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ollama | gpt-6-luna | 373 | 0 | 236363 | 78732 | 315095 | 0.0630 |
+| openai-compatible | gpt-6-luna | 373 | 0 | 236363 | 78732 | 315095 | 0.0630 |
 | **Total** | | 373 | 0 | 236363 | 78732 | 315095 | 0.0630 |
 
 ## Notes
 
 - Prices used (USD per million tokens): gpt-6-luna: $0.1/M input, $0.5/M output.
 - Calls served from the response cache are counted with the tokens of the recorded call; they cost nothing again.
-- The decision model (systemone) reports input tokens only.
+- Every call of this run came from the recordings of earlier live runs, so it made no new paid call. The tokens and costs above are those of the recorded calls: what the same run costs from an empty cache.
+- The decision model (OpenAI Decisions API or Laya) reports input tokens only, so its output tokens are 0.
 - SQL check against `run.model_calls` for run 13: 649 calls, 2687496 input and 105995 output tokens. The totals match.
