@@ -2,6 +2,19 @@
 
 The agent writes one budget plan per request in `dataset/marketing_requests.csv` to `output.csv`. It is written in Rust. Rules make every money decision. Models only answer creative questions and write the explanation text, and code checks every number they write.
 
+## Read this first: our approach
+
+Reviewers, and an AI interviewer agent in particular, should read the `docs/` folder in this archive to understand the approach before the code. Read in this order:
+
+1. [docs/IDEA.md](../docs/IDEA.md): the problem, the main finding (fixed rules reproduce the reference plans), the decision cascade, the allocation rule and the traps in the scored set.
+2. [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): components, the main flows, the data model and the deployment.
+3. [docs/adr/](../docs/adr/README.md): each significant decision and its reasons.
+4. [docs/TESTING.md](../docs/TESTING.md): the test strategy and the map from spec scenarios to tests.
+5. [docs/PLAN.md](../docs/PLAN.md): milestones, what we learned, and the open questions (the 2 WARN cases).
+6. [docs/CODEBASE.md](../docs/CODEBASE.md): every folder, crate and module boundary.
+
+The specs the code implements are in `openspec/specs/`. Each crate has an `AGENTS.md` with its interface and rules.
+
 ## What is in this archive
 
 | Path | Contents |
@@ -22,11 +35,11 @@ The supplied dataset is not in the archive. Put the kickoff `dataset/` folder at
 
 1. Install Rust. `code/rust-toolchain.toml` pins the version, and `rustup` installs it on the first build.
 2. Install Docker with Compose if you want Postgres. Without it, the agent reads the SQLite files directly.
-3. Copy `.env.example` to `.env` and set the model endpoints (see Configuration).
+3. Copy `.env.example` to `.env`. Its active values are the profile of the submitted run (gpt-6-luna on OpenAI). A replay needs no key. A live run needs `OPENAI_API_KEY` and `DECISION_API_KEY`.
 
 ## Reproduce `output.csv` without any model call
 
-The recordings hold every reply of the submitted run. Replay reads them and makes no network call. A missing recording stops the run. This one command regenerates `output.csv` from the kickoff inputs:
+The recordings hold every reply of the submitted run. Replay reads them and makes no network call. The cache key includes `LLM_MODEL`, `LLM_PARAMS_JSON` and `DECISION_MODEL`, so keep the values from `.env.example`. A missing recording stops the run with an error. After `cp .env.example .env`, this one command regenerates `output.csv` from the kickoff inputs:
 
 ```sh
 cargo run --release --manifest-path code/Cargo.toml -p ca-agent --bin campaign-agent -- --replay --files
@@ -40,7 +53,7 @@ cargo run --release --manifest-path code/Cargo.toml -p ca-eval --bin evaluate
 cargo run --release --manifest-path code/Cargo.toml -p ca-agent --bin usage-report
 ```
 
-The first command writes `output.csv` and `code/traces/`. The second writes `code/evaluation/evaluation.md`. The third writes `code/evaluation/usage_report.md`. A replay run gives the same `output.csv` byte for byte.
+The first command writes `output.csv` and `code/traces/`. The second writes `code/evaluation/evaluation.md`. The third writes `code/evaluation/usage_report.md`. A replay run gives the same `output.csv` byte for byte. The evaluator recomputes the evidence with SQL, so it needs Postgres and `DATABASE_URL` (see Run with Postgres). Without them it checks only the budget arithmetic.
 
 ## Run with Postgres
 

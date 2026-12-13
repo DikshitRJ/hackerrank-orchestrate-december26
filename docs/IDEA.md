@@ -47,7 +47,7 @@ Three rules:
 flowchart TD
     Q["Text item: question sentence or limit note"] --> R{"Rule matches?"}
     R -->|yes| C["Typed constraint"]
-    R -->|no| L["Laya systemone call"]
+    R -->|no| L["Decision model call"]
     L --> G{"Confidence above threshold?"}
     G -->|yes| C
     G -->|no| M["LLM with rig tools: propose_constraint, exclude_pair"]
@@ -56,6 +56,7 @@ flowchart TD
     K -->|no| X["Reject and log"]
 ```
 
+- Submitted run: the OpenAI Decisions API (`/v1/decisions`, gpt-6-luna) is the decision model. Laya stays supported behind the same client.
 - Laya: 421M ModernBERT decision model. Choice, score and yes/no questions. 1 to 64 questions per call.
 - Laya measured: good on one-step labels (confidence 0.88, 0.71). Poor on two-step matching (0.52). Yes/no answers lean low (0.15 on a true statement), so questions use `choice` with both sides spelled out.
 - Unconsumed-fact check: every amount, percent, date and ID in a question must bind to a constraint. An unbound fact sends the case to the LLM.
@@ -114,7 +115,7 @@ flowchart LR
 
 ## Media
 
-- Index every image and video once with local gemma4 (thinking off): description, colours, on-screen text with position, UI elements.
+- Index every image and video once with a vision model (gpt-6-luna for the committed index; local gemma4 was too slow): description, colours, on-screen text with position, UI elements.
 - Video frames: every second plus every segment boundary (694 frames for 28 videos).
 - Output: `code/media_index/media_index.sqlite`, committed. The seeder copies it into Postgres like every source table.
 - Rows carry file hash, model and prompt version. Unchanged assets are skipped. The agent run sends no media to a model.
@@ -144,7 +145,7 @@ erDiagram
 
 ## Reproducibility
 
-- Every LLM and Laya response is cached by hash of model, request and tools.
+- Every LLM and decision-model response is cached by hash of model, request and parameters.
 - Replay mode reads only the cache: the same `output.csv`, byte for byte, with no network.
 - Postgres keeps the dataset, run logs, decisions, model calls, cache and evaluation verdicts.
 
