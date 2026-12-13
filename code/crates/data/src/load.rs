@@ -52,6 +52,7 @@ pub struct Dataset {
     pub frames: Vec<MediaFrame>,
 }
 
+/// Renders a typed cell as text; a SQL null becomes `None`.
 fn cell_text(cell: &Cell) -> Option<String> {
     match cell {
         Cell::Int(v) => v.map(|i| i.to_string()),
@@ -61,6 +62,7 @@ fn cell_text(cell: &Cell) -> Option<String> {
     }
 }
 
+/// Turns a read table into rows keyed by column name.
 fn rows_of(table: &crate::read::Table) -> Vec<Row> {
     table
         .rows
@@ -76,10 +78,18 @@ fn rows_of(table: &crate::read::Table) -> Vec<Row> {
         .collect()
 }
 
+/// Parses rows into typed records.
+///
+/// # Errors
+/// On the first row with a missing or malformed column.
 fn typed<T: FromRow>(rows: &[Row]) -> Result<Vec<T>, RowError> {
     rows.iter().map(T::from_row).collect()
 }
 
+/// Reads one table from the dataset's SQLite file that holds it.
+///
+/// # Errors
+/// When no file has the table or the file cannot be read.
 fn sqlite_table(dataset_dir: &Path, table: &str) -> Result<Vec<Row>, LoadError> {
     let tables = read_sqlite(&crate::sqlite_path(dataset_dir, table))?;
     Ok(tables
@@ -131,6 +141,10 @@ pub fn load_files(dataset_dir: &Path, media_index: &Path) -> Result<Dataset, Loa
     Ok(ds)
 }
 
+/// Reads one table from a Postgres schema, with every column cast to text.
+///
+/// # Errors
+/// When the query fails.
 async fn pg_table(pool: &sqlx::PgPool, schema: &str, table: &str) -> Result<Vec<Row>, LoadError> {
     let exists: bool = sqlx::query_scalar(
         "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = $2)",

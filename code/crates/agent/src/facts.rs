@@ -58,6 +58,7 @@ pub fn objective_name(o: Objective) -> &'static str {
     }
 }
 
+/// Rounds an optional number to cents for the fact pack; `None` becomes JSON null.
 fn r(x: Option<f64>) -> Value {
     x.map_or(Value::Null, |v| json!(round2(v)))
 }

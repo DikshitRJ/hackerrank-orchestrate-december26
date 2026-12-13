@@ -127,6 +127,7 @@ pub fn template(f: &CaseFacts) -> Narrative {
     }
 }
 
+/// Collects the numbers a draft may state: every number in the pack plus derived totals, gaps and ratios.
 fn allowed(f: &CaseFacts, pack: &str) -> Allowed {
     let mut a = Allowed::from_text(pack);
     let q = &f.bundle.request;
@@ -159,6 +160,7 @@ fn allowed(f: &CaseFacts, pack: &str) -> Allowed {
     a
 }
 
+/// Checks a draft against the facts and returns one message per problem, for the retry prompt.
 fn check(f: &CaseFacts, a: &Allowed, d: &Draft, need_test: bool) -> Vec<String> {
     let mut e = a.check("rationale", &d.rationale);
     if d.rationale.trim().is_empty() {
@@ -223,6 +225,7 @@ fn check(f: &CaseFacts, a: &Allowed, d: &Draft, need_test: bool) -> Vec<String> 
     e
 }
 
+/// Turns a checked draft into the narrative, filling each comparison from the template where the draft skipped it.
 fn assemble(f: &CaseFacts, d: Draft) -> Narrative {
     let mut comparisons = Vec::new();
     for c in &f.comparisons {

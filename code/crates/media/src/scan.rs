@@ -31,6 +31,7 @@ impl Kind {
         }
     }
 
+    /// The asset kind for a file extension, or `None` for other files.
     fn from_path(path: &Path) -> Option<Kind> {
         let ext = path.extension()?.to_str()?.to_ascii_lowercase();
         match ext.as_str() {
@@ -94,6 +95,10 @@ pub fn scan(dataset_dir: &Path) -> Result<Vec<Asset>> {
     Ok(assets)
 }
 
+/// Collects every file under a directory, recursively.
+///
+/// # Errors
+/// When a directory cannot be read.
 fn walk(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
     for entry in std::fs::read_dir(dir)? {
         let path = entry?.path();

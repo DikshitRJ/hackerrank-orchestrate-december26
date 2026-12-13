@@ -94,6 +94,10 @@ async fn log_case(store: &Store, run: RunId, res: &ca_agent::run::CaseResult) ->
     Ok(())
 }
 
+/// Runs the agent on the selected requests and writes output.csv, the traces and usage.json.
+///
+/// # Errors
+/// On bad flags or config, an unreadable dataset, or a failed write.
 #[tokio::main]
 async fn main() -> Result<()> {
     ca_core::init_tracing();

@@ -49,6 +49,7 @@ struct Bar {
 }
 
 impl Bar {
+    /// Formats one plain progress line for logs that are not a terminal.
     fn line(&self, label: &str) -> String {
         let done = self.bar.position();
         let total = self.bar.length().unwrap_or(0).max(1);
@@ -88,10 +89,18 @@ impl Progress for Bar {
     }
 }
 
+/// Parses the `--kind` flag.
+///
+/// # Errors
+/// For a value other than image or video.
 fn parse_kind(s: &str) -> Result<Kind, String> {
     Kind::parse(s).ok_or_else(|| format!("expected image or video, got {s}"))
 }
 
+/// Describes every media asset that is new or changed, and stores it in the media index.
+///
+/// # Errors
+/// On bad flags or config, or a store failure.
 #[tokio::main]
 async fn main() -> Result<()> {
     ca_core::init_tracing();

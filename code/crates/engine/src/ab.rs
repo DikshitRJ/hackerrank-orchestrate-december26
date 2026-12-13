@@ -60,6 +60,7 @@ pub fn comparisons(b: &CaseBundle, spec: &CaseSpec) -> Vec<Comparison> {
     ids.into_iter().filter_map(|id| comparison(b, spec, id)).collect()
 }
 
+/// Builds one completed comparison from its visible rows, or `None` when it has none.
 fn comparison(b: &CaseBundle, spec: &CaseSpec, id: &str) -> Option<Comparison> {
     let rows: Vec<_> = b
         .ab_tests
@@ -213,6 +214,7 @@ pub fn assess_test(spec: &CaseSpec, available_usd: f64) -> Option<TestAssessment
     })
 }
 
+/// Adds days to an ISO date, or `None` when the date does not parse.
 fn add_days(iso: &str, days: i64) -> Option<String> {
     let d = NaiveDate::parse_from_str(iso, "%Y-%m-%d").ok()?;
     Some(

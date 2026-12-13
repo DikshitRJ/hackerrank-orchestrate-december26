@@ -128,6 +128,10 @@ pub fn source_hash(path: &Path) -> Result<String, SeedError> {
     Ok(hasher.finalize().iter().map(|b| format!("{b:02x}")).collect())
 }
 
+/// Reads every table of one seed source.
+///
+/// # Errors
+/// `SeedError::Read` when the source cannot be opened or read.
 fn read(source: &Source) -> Result<Vec<Table>, SeedError> {
     let wrap = |error| SeedError::Read {
         source_name: source.name.clone(),
@@ -148,10 +152,15 @@ macro_rules! sql {
     };
 }
 
+/// Quotes a name as a Postgres identifier.
 fn ident(name: &str) -> String {
     format!("\"{}\"", name.replace('"', "\"\""))
 }
 
+/// Accepts only a schema name of lowercase letters, digits and underscores, because the name goes into SQL text.
+///
+/// # Errors
+/// `SeedError` for any other name.
 fn check_schema(schema: &str) -> Result<(), SeedError> {
     let ok = !schema.is_empty()
         && schema
@@ -164,6 +173,10 @@ fn check_schema(schema: &str) -> Result<(), SeedError> {
     }
 }
 
+/// Creates one table in the schema and copies its rows in.
+///
+/// # Errors
+/// When a statement fails.
 async fn copy_table(tx: &mut sqlx::PgConnection, schema: &str, table: &Table) -> Result<(), SeedError> {
     let full = format!("{}.{}", ident(schema), ident(&table.name));
     sqlx::query(sql!("DROP TABLE IF EXISTS {full}"))

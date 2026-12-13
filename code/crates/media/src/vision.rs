@@ -92,6 +92,10 @@ impl OpenAiVision {
         self
     }
 
+    /// Sends one frame and prompt to the vision model and parses its description.
+    ///
+    /// # Errors
+    /// When the call fails or the reply does not parse.
     async fn call(&self, jpeg: &[u8], prompt: &str) -> Result<Description> {
         let image = base64::engine::general_purpose::STANDARD.encode(jpeg);
         let mut body = json!({

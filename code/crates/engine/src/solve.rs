@@ -88,6 +88,7 @@ fn key(objective: Objective, p: &PairEvidence) -> f64 {
     }
 }
 
+/// Says why a pair cannot be funded (excluded, unconfirmed metric, no outcomes, secondary limit, too few outcomes), or `None` when it can.
 fn skip_reason(p: &PairEvidence, spec: &CaseSpec) -> Option<String> {
     if let Some(e) = spec.exclusion(&p.ad_id, &p.scope_id) {
         return Some(format!("excluded: {}", e.reason));
@@ -150,6 +151,7 @@ pub fn solve(b: &CaseBundle, spec: &CaseSpec, pairs: &[PairEvidence]) -> Plan {
     plan
 }
 
+/// Spend room per eligible scope: its cap, or unlimited.
 fn scope_room(b: &CaseBundle) -> BTreeMap<String, f64> {
     b.scopes
         .iter()
@@ -158,6 +160,7 @@ fn scope_room(b: &CaseBundle) -> BTreeMap<String, f64> {
         .collect()
 }
 
+/// Funds pairs in order of the objective, up to the budget and every scope, ad and shared cap.
 fn greedy(b: &CaseBundle, spec: &CaseSpec, cands: &[&PairEvidence], budget: f64, plan: &mut Plan) {
     let mut room = scope_room(b);
     let as_of = b.request.as_of.as_str();
@@ -222,6 +225,7 @@ fn greedy(b: &CaseBundle, spec: &CaseSpec, cands: &[&PairEvidence], budget: f64,
     plan.unallocated_usd = round2(left);
 }
 
+/// Price of a pair's indivisible block: its ad limit (or the budget) held to the scope cap.
 fn price(b: &CaseBundle, p: &PairEvidence) -> f64 {
     let cap = b
         .scope(&p.scope_id)
@@ -230,6 +234,7 @@ fn price(b: &CaseBundle, p: &PairEvidence) -> f64 {
     p.ad_limit_usd.unwrap_or(b.request.budget_usd).min(cap)
 }
 
+/// Whole outcomes a price buys at the pair's observed rate.
 fn projected(p: &PairEvidence, price_usd: f64) -> i64 {
     let n = p.outcomes.unwrap_or(0) as f64;
     if p.spend_usd <= 0.0 {
@@ -239,6 +244,7 @@ fn projected(p: &PairEvidence, price_usd: f64) -> i64 {
     }
 }
 
+/// Books the single affordable block with the most projected outcomes.
 fn one_block(b: &CaseBundle, cands: &[&PairEvidence], budget: f64, plan: &mut Plan) {
     let mut best: Option<(&PairEvidence, f64, i64)> = None;
     for p in cands {
@@ -279,6 +285,7 @@ fn one_block(b: &CaseBundle, cands: &[&PairEvidence], budget: f64, plan: &mut Pl
     plan.unallocated_usd = round2(left);
 }
 
+/// Books the reservation with the highest positive net value, or nothing when none is positive.
 fn alternative(b: &CaseBundle, spec: &CaseSpec, cands: &[&PairEvidence], budget: f64, plan: &mut Plan) {
     let incentive = spec.incentive_per_outcome.unwrap_or(0.0);
     let mut best: Option<(&PairEvidence, f64, f64)> = None;

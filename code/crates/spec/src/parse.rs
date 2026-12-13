@@ -152,6 +152,7 @@ const NARRATIVE: &[&str] = &[
     "Assess a separate test slot",
 ];
 
+/// Reads a count written as a digit or a word from zero to ten.
 fn word_num(s: &str) -> Option<i64> {
     let w = [
         "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
@@ -164,6 +165,7 @@ fn word_num(s: &str) -> Option<i64> {
 /// A bundle market's projected secondary counts: (market, events, installs).
 type MarketCounts = (String, Option<i64>, Option<i64>);
 
+/// Reads an amount such as "1,200" or "1200.50", ignoring a sentence-ending period.
 fn money(s: &str) -> Option<f64> {
     s.replace(',', "").trim_end_matches('.').parse().ok()
 }
@@ -216,6 +218,7 @@ pub fn sentences(text: &str) -> Vec<String> {
     out
 }
 
+/// Records one parsed fact on the spec, from the rules tier.
 fn fact(spec: &mut CaseSpec, kind: &str, text: &str) {
     spec.facts.push(Fact {
         kind: kind.to_owned(),
