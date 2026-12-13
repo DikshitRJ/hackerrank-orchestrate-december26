@@ -5,21 +5,22 @@
 # Start container Ollama: docker compose --profile ollama up -d ollama
 # Set COMPOSE_*_BASE_URL to http://ollama:11434/v1 to use container Ollama.
 # Values come from .env (copy .env.example); every value has a local default.
-# Containers use the COMPOSE_*_BASE_URL variables, because localhost inside a container is the container.
+# Containers use COMPOSE_*_BASE_URL, then the host *_BASE_URL, then the host Ollama.
+# A localhost URL needs a COMPOSE_* value, because localhost inside a container is the container.
 name: campaign-agent
 
 x-model-env: &model-env
   CAMPAIGN_MODE: ${CAMPAIGN_MODE:-live}
   CAMPAIGN_CONCURRENCY: ${CAMPAIGN_CONCURRENCY:-4}
-  OPENAI_BASE_URL: ${COMPOSE_OPENAI_BASE_URL:-http://host.docker.internal:11434/v1}
+  OPENAI_BASE_URL: ${COMPOSE_OPENAI_BASE_URL:-${OPENAI_BASE_URL:-http://host.docker.internal:11434/v1}}
   OPENAI_API_KEY: ${OPENAI_API_KEY:-}
   LLM_MODEL: ${LLM_MODEL:-gemma4}
   LLM_PARAMS_JSON: ${LLM_PARAMS_JSON:-}
   MODEL_PRICES_JSON: ${MODEL_PRICES_JSON:-}
-  DECISION_BASE_URL: ${COMPOSE_DECISION_BASE_URL:-http://host.docker.internal:11434/v1}
+  DECISION_BASE_URL: ${COMPOSE_DECISION_BASE_URL:-${DECISION_BASE_URL:-http://host.docker.internal:11434/v1}}
   DECISION_API_KEY: ${DECISION_API_KEY:-}
   DECISION_MODEL: ${DECISION_MODEL:-laya}
-  MEDIA_BASE_URL: ${COMPOSE_MEDIA_BASE_URL:-http://host.docker.internal:11434/v1}
+  MEDIA_BASE_URL: ${COMPOSE_MEDIA_BASE_URL:-${MEDIA_BASE_URL:-http://host.docker.internal:11434/v1}}
   MEDIA_API_KEY: ${MEDIA_API_KEY:-}
   MEDIA_MODEL: ${MEDIA_MODEL:-gemma4}
 

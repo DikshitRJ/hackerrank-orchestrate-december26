@@ -23,8 +23,19 @@ cleanup() {
 trap cleanup EXIT
 
 cd "$root"
+# An empty env file keeps a local .env out of the interpolation.
+: > "$temp/empty.env"
 CAMPAIGN_MODE=replay OPENAI_API_KEY=test-key LLM_PARAMS_JSON='{"seed":4}' MODEL_PRICES_JSON='{"test":{}}' \
-  docker compose --profile media --profile ollama config --format json > "$temp/config.json"
+  docker compose --env-file "$temp/empty.env" --profile media --profile ollama config --format json > "$temp/config.json"
+# A cloud *_BASE_URL reaches the containers when COMPOSE_*_BASE_URL is unset; COMPOSE_* wins when set.
+OPENAI_BASE_URL=https://cloud.test/v1 DECISION_BASE_URL=https://cloud.test/v1 MEDIA_BASE_URL=https://cloud.test/v1 \
+  COMPOSE_DECISION_BASE_URL=http://ollama:11434/v1 \
+  docker compose --env-file "$temp/empty.env" --profile media config --format json > "$temp/cloud.json"
+jq -e '
+  .services.agent.environment.OPENAI_BASE_URL == "https://cloud.test/v1" and
+  .services.agent.environment.DECISION_BASE_URL == "http://ollama:11434/v1" and
+  .services["media-index"].environment.MEDIA_BASE_URL == "https://cloud.test/v1"
+' "$temp/cloud.json" >/dev/null
 jq -e '
   .services as $s |
   $s.seed.depends_on.postgres.condition == "service_healthy" and

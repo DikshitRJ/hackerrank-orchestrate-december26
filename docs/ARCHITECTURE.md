@@ -259,7 +259,7 @@ flowchart TB
     mindex -.-> host
 ```
 
-- Default: models on the host Ollama through `host.docker.internal` (`COMPOSE_*_BASE_URL` variables).
+- Containers read `COMPOSE_*_BASE_URL`, then the host `*_BASE_URL`, then the host Ollama through `host.docker.internal`. A `localhost` URL needs a `COMPOSE_*` value.
 - Roles: the owner seeds `dataset` and runs migrations. `campaign_agent` reads `dataset`, writes rows in `run` and `cache`. `campaign_eval` reads `dataset`, `run` and `cache`, writes rows in `eval`.
 - Without Docker: loaders read the SQLite files, and replay mode needs no network.
 - Staging and production: not applicable. The product is a file, not a service. `development` integrates; `main` holds the submission.
