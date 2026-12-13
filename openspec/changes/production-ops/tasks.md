@@ -9,7 +9,7 @@
 - [x] 2.2 [feat] queue: durable jobs with retries, idempotency and report-triggered replans (importance: 4) (depends: 1.1) <!-- gh:#65 -->
 - [x] 2.3 [feat] flags: import trace flags into a review queue; resolved flags join the golden set (importance: 4) (depends: 1.1) <!-- gh:#66 -->
 - [x] 2.4 [feat] monitor: run metrics, thresholds and a plan-diff release gate (importance: 4) (depends: 1.1) <!-- gh:#67 -->
-- [ ] 2.5 [feat] bandit: Thompson-sampling budget recommendation under guard limits (importance: 3) (depends: 1.1) <!-- gh:#68 -->
+- [x] 2.5 [feat] bandit: Thompson-sampling budget recommendation under guard limits (importance: 3) (depends: 1.1) <!-- gh:#68 -->
 - [x] 2.6 [feat] media: content-hash watcher that queues new assets, optional OCR and speech-to-text (importance: 3) (depends: 1.1) <!-- gh:#69 -->
 
 ## 3. Documentation
