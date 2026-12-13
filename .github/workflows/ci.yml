@@ -1,0 +1,90 @@
+# CI for every branch and pull request.
+# Phase 1 checks formatting, lints and compilation; phase 2 runs the test suite against Postgres.
+# The "ci" job passes only when both phases pass, so GitHub shows one green tick for both.
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+defaults:
+  run:
+    working-directory: code
+
+jobs:
+  quality:
+    name: "Phase 1: quality and compilation"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: code
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Docs
+        run: cargo doc --workspace --no-deps --document-private-items --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - name: Build
+        run: cargo build --workspace --all-targets --locked
+      - name: Compose file
+        working-directory: .
+        run: docker compose -f docker-compose.yml config --quiet
+
+  tests:
+    name: "Phase 2: integration tests"
+    needs: quality
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: campaign
+          POSTGRES_PASSWORD: campaign
+          POSTGRES_DB: campaign
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U campaign"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://campaign:campaign@localhost:5432/campaign
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: code
+      - name: Install ffmpeg (media index tests)
+        working-directory: .
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
+      - name: Tests
+        run: cargo test --workspace --locked
+      - name: Compose pipeline configuration
+        working-directory: .
+        run: bash code/docker/test-compose.sh
+
+  ci:
+    name: ci
+    if: always()
+    needs: [quality, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Both phases passed
+        working-directory: .
+        run: test "${{ needs.quality.result }}" = success && test "${{ needs.tests.result }}" = success

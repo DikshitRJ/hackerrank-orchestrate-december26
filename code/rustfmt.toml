@@ -1,0 +1,4 @@
+# Formatting rules checked by `cargo fmt --all --check` (CI phase 1).
+edition = "2024"
+max_width = 110
+use_field_init_shorthand = true

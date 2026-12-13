@@ -1,0 +1,26 @@
+[package]
+name = "ca-data"
+description = "Dataset loaders (Postgres and SQLite), case bundles and the seed binary."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ca-core.workspace = true
+ca-store.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true
+serde.workspace = true
+csv.workspace = true
+rusqlite.workspace = true
+sqlx.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

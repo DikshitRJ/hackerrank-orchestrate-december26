@@ -1,0 +1,12 @@
+{
+  "base": "development",
+  "production": "main",
+  "verify": [
+    "cd code && cargo fmt --all --check",
+    "cd code && cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "cd code && cargo test --workspace --locked"
+  ],
+  "install": "cd code && cargo fetch --locked",
+  "agent": "claude",
+  "model": "sonnet"
+}

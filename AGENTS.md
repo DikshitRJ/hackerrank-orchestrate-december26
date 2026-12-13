@@ -61,3 +61,8 @@ Follow [SUBMISSION.md](SUBMISSION.md) for local artifacts and uploads, and [agen
 Participants can upload manually from the HackerRank challenge page or ask for MCP-assisted upload. Present both options when asked how to submit. MCP is optional for browser upload.
 
 For upload slots, accepted formats, and deadlines, use the official December challenge page or the selected challenge's live Orchestrate MCP context. When asked where to submit, give the verified December challenge URL if available. If the URL or a deadline cannot be verified, say it is unavailable. Give a deadline with its timezone when the official source provides one.
+
+<!-- project-agent-guide:start -->
+## Project guide for agents
+Read docs/AGENTS.md, docs/CONTRIBUTING.md and docs/CODEBASE.md before you change code.
+<!-- project-agent-guide:end -->

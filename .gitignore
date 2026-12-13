@@ -1,0 +1,71 @@
+# Submission artifacts and transcripts (SUBMISSION.md: keep them out of version control)
+/log.txt
+/output.csv
+/code.zip
+/chat_transcript.zip
+/agent-trace/
+/agent-trace.zip
+/submission-stage/
+*.prev.zip
+
+# Run state written by the agent and the evaluator
+code/traces/
+code/.cache/
+code/out/
+
+# Secrets: only the example file is tracked
+.env
+.env.*
+*.env
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# Rust (Cargo.lock stays tracked: the workspace builds binaries)
+/target/
+/code/target/
+**/*.rs.bk
+*.pdb
+
+# Docker and Postgres local state (named volumes hold the database; these cover bind-mount fallbacks)
+docker-compose.override.yml
+compose.override.yml
+code/docker/data/
+pgdata/
+*.dump
+*.sql.gz
+
+# Media indexing scratch (the media index SQLite file itself is tracked)
+code/media_index/frames/
+code/media_index/*.sqlite-journal
+code/media_index/*.sqlite-wal
+code/media_index/*.sqlite-shm
+*.tmp.mp4
+
+# Python helper scripts
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node (docs tooling: typedoc, dependency-cruiser)
+node_modules/
+
+# Local agent and editor state
+.claude/settings.local.json
+.claude/worktrees/
+.gemini/settings.local.json
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Agent run outputs (packaged into code.zip, not versioned)
+code/traces/
+code/recordings/
