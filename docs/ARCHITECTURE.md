@@ -36,6 +36,7 @@ flowchart TD
     output["ca-output: contract types, CSV writer"]
     agent["ca-agent: rig tools, writer, campaign-agent"]
     eval["ca-eval: independent checks, evaluate"]
+    ops["ca-ops: guard, queue, flags, monitor, bandit, media watcher"]
     data --> core
     media --> core
     decide --> core
@@ -52,9 +53,12 @@ flowchart TD
     agent --> output
     eval --> output
     eval --> store
+    ops -. "reads output.csv and traces" .-> agent
 ```
 
 Rule: `ca-eval` never imports `ca-engine`. The evaluator recomputes on its own path.
+
+Rule: `ca-ops` imports no other crate of the workspace. It reads the agent's files and writes only the `ops` schema, so it cannot change a plan ([ADR 0005](adr/0005-production-operations-layer.md)).
 
 ## Run flow
 
@@ -239,6 +243,80 @@ erDiagram
         jsonb checks
     }
 ```
+
+## Production operations
+
+`campaign-ops` runs around the agent, not inside it. [PRODUCTION.md](PRODUCTION.md) gives the measured benefit of each part.
+
+```mermaid
+sequenceDiagram
+    participant R as New report or media file
+    participant Q as ops.jobs
+    participant W as queue worker
+    participant A as campaign-agent
+    participant F as ops.flags
+    participant G as guard
+    participant P as Person
+    R->>Q: enqueue (one open job per key)
+    W->>Q: claim with SKIP LOCKED
+    W->>A: replan the affected case with the new as_of
+    A-->>W: plan and trace
+    W->>Q: complete, or fail with backoff
+    W->>F: import the trace flags
+    W->>G: check the plan
+    alt total above the threshold
+        G->>P: pending in ops.approvals
+        P-->>G: approve or reject
+    else kill switch or overspend
+        G-->>W: blocked
+    end
+```
+
+The `ops` schema:
+
+```mermaid
+erDiagram
+    jobs {
+        bigint id PK
+        text kind
+        text idem_key "unique while queued or running"
+        jsonb payload
+        text status "queued, running, done, failed"
+        int attempts
+        timestamptz run_after
+    }
+    approvals {
+        bigint id PK
+        text case_id
+        jsonb plan
+        float total_usd
+        text status "pending, approved, rejected, blocked, bookable"
+        text decided_by
+    }
+    flags {
+        bigint id PK
+        text case_id
+        text kind "extraction_not_applied, exclusion_rejected, close_call_kept, template_narrative"
+        text text
+        text status "open, resolved, dismissed"
+        text verdict "real, false_alarm"
+    }
+    media_text {
+        text media_path
+        text sha256
+        int t_ms
+        text source "ocr or asr"
+        text text
+    }
+```
+
+| Concern | Choice | Measured effect |
+|---|---|---|
+| Duplicate work | Unique open job per (kind, key) | 1,000 of 1,000 duplicates suppressed |
+| Parallel workers | `FOR UPDATE SKIP LOCKED` | 118 jobs/s with 1 worker, 1,238 with 8 |
+| Freshness | Replan only the cases a report affects | At most 1 case per report; 0.2% of a full rerun's tokens |
+| Human control | Approval threshold and kill switch | 74 of 500 plans held at $150 |
+| Release safety | Plan-diff gate with an allow list | 237 changed rows reduced to 4 moved plans |
 
 ## Deployment
 

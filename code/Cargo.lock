@@ -925,6 +925,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "ca-ops"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "csv",
+ "hex",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "ca-output"
 version = "0.1.0"
 dependencies = [

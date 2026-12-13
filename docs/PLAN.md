@@ -79,6 +79,7 @@ flowchart LR
 
 - All 25 tasks of `campaign-agent-architecture` and issues #44, #47, #51 and #53 are merged.
 - Final run: 500 PASS, 0 WARN, 0 FAIL on the 500 scored cases; 37/37 PASS on the samples. The replay matches the live run byte for byte. [IMPROVEMENTS.md](IMPROVEMENTS.md) shows the four fixes since the first release.
+- Production layer `campaign-ops` (OpenSpec change `production-ops`, issues #63 to #70): guard, queue, flags, monitor, bandit and media, built by six subagents in parallel. [PRODUCTION.md](PRODUCTION.md) has the measured effect of each.
 - Next: the release PR `development` to `main`. After the session ends, the user builds `chat_transcript.zip` and uploads.
 
 ## Open questions
@@ -102,6 +103,8 @@ flowchart LR
 - 2026-12-13: Compose `environment:` overrides `env_file:`, so a cloud `.env` reached the host Ollama until the base URLs fell back to the host values.
 - 2026-12-13: A count rule ("can reserve only one") is not an exclusion. The reviewer excluded both bookings of case_477, and our evaluator passed the empty plan.
 - 2026-12-13: Three phrasings of a close comparison agree on case_572 (mean share 0.76) where one phrasing gave 0.65.
+- 2026-12-13: One report affects at most 1 of the 500 scored cases (6,764 reports, 1,723 affect none), so event-driven replans cost 0.2% of a full rerun.
+- 2026-12-13: In 105 of 412 funded cases the greedy winner has P(best) below 0.8. Greedy ends on the wrong pair in 7.30% of simulated runs after 20 rounds; Thompson sampling in 0.89%.
 - 2026-12-13: A full 500-case run cost about $0.32 at the first release and $0.42 now. Recordings make reruns free when the prompts do not change, so tune on the samples first.
 
 ## Done log
@@ -118,3 +121,4 @@ flowchart LR
 | 2026-12-13 | Docstrings on every private function; rustdoc check in CI |
 | 2026-12-13 | On-screen text per frame, exclusion guards, media cost in the usage report (#58) |
 | 2026-12-13 | Self-consistency for close calls, extraction of unparsed sentences, count-rule guard; final run 500/0/0 (#60) |
+| 2026-12-13 | Production layer ca-ops: guard, queue, flags, monitor, bandit, media (#63 to #70), ADR 0005 |

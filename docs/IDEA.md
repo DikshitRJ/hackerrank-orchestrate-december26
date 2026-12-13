@@ -1,5 +1,9 @@
 # Idea
 
+## The approach in one paragraph
+
+The agent builds each budget plan in two layers. The rule layer does everything that can be computed. It reads the numbers and limits in the request, takes the reports that were visible at the cutoff date, computes each ad's results, and splits the budget by a fixed rule: rank the eligible ads by the client's main metric and fund them in that order, up to each limit. The model layer does only what rules cannot read: whether a video or an image meets a creative requirement, whether an unusual sentence adds a constraint, and the written explanation. A model never sets an amount, and code checks each model answer before it can affect a plan. This split fits the task because the worked examples come from a fixed rule. The rule layer reproduces all 37 of them, and every dollar in a plan traces back to the records behind it. A plan written by an LLM alone would be hard to check and would change from run to run. A pure optimizer would disagree with the rule that the graders used. The output is deterministic, although the agent uses an LLM. The rules give the same plan for the same inputs. Each model call runs at temperature 0 with a fixed seed, and the agent records each answer under a hash of the model, the prompt and the settings. A rerun reads the recorded answers, so it gives the same `output.csv`, byte for byte, with no network call.
+
 ## Problem
 
 - Input: 500 scored requests in `dataset/marketing_requests.csv`, 8 SQLite tables, 30 campaign briefs, 88 media files.
@@ -43,18 +47,40 @@ Three rules:
 
 ## Decision cascade
 
+Rules decide first. A model answers only what the rules cannot read, and code checks every model answer before it can change a plan.
+
 ```mermaid
 flowchart TD
-    Q["Text item: question sentence or limit note"] --> R{"Rule matches?"}
-    R -->|yes| C["Typed constraint"]
-    R -->|no| L["Decision model call"]
-    L --> G{"Confidence above threshold?"}
-    G -->|yes| C
-    G -->|no| M["LLM with rig tools: propose_constraint, exclude_pair"]
-    M --> K{"Engine check: IDs exist, evidence agrees"}
-    K -->|yes| C
-    K -->|no| X["Reject and log"]
+    T["Request text, limit notes, media descriptions"] --> R{"Rule parser matches?"}
+    R -->|yes| C["Typed constraint in CaseSpec"]
+    R -->|"no: 297 sentences in 153 requests"| X["LLM extraction"]
+    X --> XC{"Quote exact, number in quote, known ads, field empty?"}
+    XC -->|yes| C
+    XC -->|no| F["Flag in the trace: not applied"]
+    T --> Q["Creative requirement per ad"]
+    Q --> D["Decision model"]
+    D -->|"confidence at least 0.85"| V["Verdict"]
+    D -->|lower| L["LLM check"]
+    L --> V
+    V -->|"no ad meets it"| K["Comparison: which ad matches best?"]
+    K -->|"share at least 0.85"| V2["Winner meets it"]
+    K -->|lower| S{"Three phrasings name the same ad, each above 0.5?"}
+    S -->|yes| V2
+    S -->|no| KEEP["Verdicts kept, logged as a close call"]
+    T --> E["LLM reviewer proposes an exclusion"]
+    E --> EG{"Exact quote, known pair, restricting word, not a bare count of one?"}
+    EG -->|yes| C
+    EG -->|no| REJ["Rejected and logged"]
 ```
+
+What each guard bought in the final run (details in [IMPROVEMENTS.md](IMPROVEMENTS.md)):
+
+| Guard | Fires in the final run | Effect |
+|---|---:|---|
+| Extraction checks | 153 requests read, 14 flags in 9 requests, 0 applied | A flag exposed the case_477 error that the evaluator had passed |
+| Self-consistency | 1 of 10 comparisons is close | case_572 funds ad_131; WARN 2 to 0 |
+| Exclusion guards | 9 proposals rejected in 5 requests | case_477 books the $116 block instead of nothing |
+| On-screen text | 285 video frames carry their text | case_394 and case_627 fund an ad ($260 that sat unspent) |
 
 - Submitted run: the OpenAI Decisions API (`/v1/decisions`, gpt-6-luna) is the decision model. Laya stays supported behind the same client.
 - Laya: 421M ModernBERT decision model. Choice, score and yes/no questions. 1 to 64 questions per call.
@@ -80,6 +106,8 @@ flowchart TD
 - Limit in force: latest limit with `reported_on` and `effective_on` on or before `as_of`.
 - Rank: cost per outcome ascending; net value per dollar descending; outcomes per dollar descending. Ties: ad ID, then scope ID.
 - A metric row exists for every ad and eligible scope, including scopes with a $0 cap.
+- A shared cap limits the fill. It is not an objective. With only a budget, the ranked fill already buys the most outcomes. With shared caps, an optimizer could find another split, but the reference plans use the ranked fill.
+- One mode searches: fixed booking options are bought whole, so the agent tries every legal combination and keeps the best one that fits the budget, the caps and the rate limit.
 
 ## Scored set
 
@@ -116,7 +144,7 @@ flowchart LR
 ## Media
 
 - Index every image and video once with a vision model (gpt-6-luna for the committed index; local gemma4 was too slow): description, colours, on-screen text with position, UI elements.
-- Video frames: every second plus every segment boundary (694 frames for 28 videos).
+- Video frames: one every 4 s plus every segment boundary, 512 px wide (285 frames for 28 videos). With the 60 images, the index made 373 vision calls for $0.063.
 - Output: `code/media_index/media_index.sqlite`, committed. The seeder copies it into Postgres like every source table.
 - Rows carry file hash, model and prompt version. Unchanged assets are skipped. The agent run sends no media to a model.
 
@@ -141,13 +169,37 @@ erDiagram
         text facts_json
     }
 ```
-- Creative rules become targeted yes/no questions on the right frames, 3 samples, majority vote.
+- Creative checks read the frames inside the window that actually played, with each frame's summary and on-screen text. A close comparison asks three phrasings and needs all three to agree.
+
+## Evaluation
+
+There are no gold labels for the 500 scored requests, so four checks look at a run from different sides. Each one can catch an error the others miss.
+
+| Check | What it compares | Final run | Where it is described |
+|---|---|---|---|
+| Sample gate | Our plans against the 37 worked plans | 37 / 37 | [TESTING.md](TESTING.md) |
+| Independent evaluator | Each plan against a raw SQL recompute of eligibility, metrics, caps and budget (`ca-eval`, which never imports the engine) | 500 PASS, 0 WARN, 0 FAIL | `code/README.md` "How the evaluator reviews decisions", [TESTING.md](TESTING.md) "Evaluator", `openspec/specs/plan-evaluation/spec.md` |
+| Twin check | Pairs of requests that differ in one fact must differ in the plan | 0 WARN (was 2) | [IMPROVEMENTS.md](IMPROVEMENTS.md) fix 3 |
+| Adversarial review | An LLM solves 43 sampled requests from the raw records | 28 agree, 15 disagree; 7 checked, 2 real errors fixed | `code/evaluation/adversarial_review.md` |
+
+The verdict of every case is in `code/evaluation/evaluation.md`. The evaluator shares the agent's reading of the data, so it passed case_477 while a reviewer misread emptied that plan. The extraction flags found that error. [TRADEOFFS.md](TRADEOFFS.md) lists the limits of these checks.
 
 ## Reproducibility
 
 - Every LLM and decision-model response is cached by hash of model, request and parameters.
 - Replay mode reads only the cache: the same `output.csv`, byte for byte, with no network.
 - Postgres keeps the dataset, run logs, decisions, model calls, cache and evaluation verdicts.
+
+## From one run to a persistent agent
+
+The scored run is a batch. A marketing agent in production runs every day against new reports, new media and real money. The `campaign-ops` layer keeps the same rule: models advise, code decides about money, and every change is measured. [PRODUCTION.md](PRODUCTION.md) has the full table and the commands.
+
+- Spend: a guard holds plans above a threshold for a person. At $150, 74 of 500 plans (19% of the spend) wait for approval, and a kill switch stops all of them.
+- Freshness: a new report affects at most 1 of the 500 cases, so the queue replans only that case, for 0.2% of the tokens of a full rerun.
+- Learning: the 23 flags of the final run go to a review queue. Each resolved flag becomes a regression case, so the 297 unparsed sentences can shrink run by run.
+- Safety of releases: the plan-diff gate shows the 4 plans that moved among 237 changed rows.
+- Exploration: in 105 of 412 funded cases the greedy winner has P(best) below 0.8. In simulation, Thompson sampling finds the true best pair in 99.1% of runs after 20 rounds, against 92.7% for greedy.
+- Media: a content-hash scan of the 88 assets takes under 0.1 s and queues only new or changed files.
 
 ## Related
 
