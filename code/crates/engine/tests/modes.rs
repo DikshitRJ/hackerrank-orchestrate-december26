@@ -110,3 +110,26 @@ fn worst_case_cohort_bound_at_the_limit_passes() {
     let p = solve(&b, &spec, &pairs);
     assert_eq!(p.allocations[0].ad_id, "ad_191");
 }
+
+#[test]
+fn fixed_options_book_the_best_legal_combination() {
+    let ds = dataset();
+    let parsed = |case: &str| {
+        let b = CaseBundle::build(&ds, ds.request(case).expect("case exists"));
+        let spec = ca_spec::parse::parse(&b);
+        solve(&b, &spec, &resolve(&b, &spec))
+    };
+    // Both standalone buys: 20 orders, combined 4 uninstalls in 40 installs meets 10%.
+    let p = parsed("case_293");
+    assert_eq!(allocs(&p), vec![("ad_13", 60.0), ("ad_12", 60.0)]);
+    assert_eq!(p.unallocated_usd, 0.0);
+    // The 12% market cap rules out Seattle alone (3 of 20), so the bundle wins with 17 orders.
+    let p = parsed("case_442");
+    assert_eq!(allocs(&p), vec![("ad_13", 42.0), ("ad_12", 58.0)]);
+    assert_eq!(p.unallocated_usd, 20.0);
+    assert!(
+        p.skips.iter().any(|s| s.reason.contains("market cap")),
+        "{:?}",
+        p.skips
+    );
+}
