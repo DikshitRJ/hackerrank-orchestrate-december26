@@ -130,6 +130,7 @@ mod tests {
             .unwrap_or_else(|_| crate::Response {
                 answers: BTreeMap::new(),
                 usage: None,
+                cached: false,
             });
         assert!(
             matches!(parsed.answers.get("req"), Some(crate::Answer::Choice { choice, confidence, .. }) if choice == "meets" && (*confidence - 0.8).abs() < 1e-9)

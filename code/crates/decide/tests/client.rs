@@ -192,7 +192,12 @@ async fn cache_answers_repeats_and_replay_never_calls_out() -> TestResult {
     let live = DecisionClient::new(&endpoint(url.clone()), ModelMode::Live)?.with_cache(cache.clone());
     let first = live.decide("state", &questions(2)).await?;
     let replay = DecisionClient::new(&endpoint(url), ModelMode::Replay)?.with_cache(cache);
-    assert_eq!(replay.decide("state", &questions(2)).await?, first);
+    let again = replay.decide("state", &questions(2)).await?;
+    assert_eq!(again.answers, first.answers);
+    assert!(
+        !first.cached && again.cached,
+        "the replay reply comes from the cache"
+    );
     assert!(replay.decide("other", &questions(2)).await.is_err());
     assert_eq!(seen.lock().map_err(|e| e.to_string())?.len(), 1);
     Ok(())

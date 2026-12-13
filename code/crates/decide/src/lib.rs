@@ -74,6 +74,9 @@ pub struct Response {
     /// Token usage, when the server reports it.
     #[serde(default)]
     pub usage: Option<Usage>,
+    /// True when every batch came from the recordings, with no network call.
+    #[serde(skip)]
+    pub cached: bool,
 }
 
 /// Token usage of one call.
