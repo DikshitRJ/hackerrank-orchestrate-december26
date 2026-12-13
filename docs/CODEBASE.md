@@ -41,6 +41,7 @@
 | `ca-output` | Contract types, CSV writer | |
 | `ca-agent` | rig tools, writer, validators, run loop, adversarial review | `campaign-agent`, `usage-report`, `adversarial-review` |
 | `ca-eval` | Independent checks, report | `evaluate` |
+| `ca-ops` | Production layer: guard, queue, flags, monitor, bandit, media watcher | `campaign-ops` |
 
 ## Module boundaries
 
@@ -57,6 +58,7 @@ flowchart LR
 Rules:
 
 - `ca-eval` must not depend on `ca-engine` or `ca-spec`.
+- `ca-ops` must not depend on `ca-engine` or `ca-agent`. It reads outputs and writes only the `ops` schema.
 - Only `ca-agent` calls the LLM. Only `ca-agent` and `ca-media` call models at all.
 - `ca-engine` does no I/O.
 - Library crates return `ca_core::Result`; binaries use `anyhow`.
