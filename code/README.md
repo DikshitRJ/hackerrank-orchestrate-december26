@@ -65,7 +65,7 @@ All settings come from the environment or `.env`. A change of endpoint needs no 
 |---|---|
 | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL` | Any OpenAI-compatible Chat Completions endpoint, for the narrative and the hard constraint questions |
 | `LLM_PARAMS_JSON` | Extra request fields, for example `{"seed":7}` |
-| `DECISION_BASE_URL`, `DECISION_API_KEY`, `DECISION_MODEL` | The Laya decision model, for yes or no questions with a confidence. `DECISION_MODEL=none` turns this tier off, and the LLM decides |
+| `DECISION_BASE_URL`, `DECISION_API_KEY`, `DECISION_MODEL` | The decision model, for yes or no questions with a confidence: Laya (`/v1/systemone`) or OpenAI `gpt-6-luna` (`/v1/decisions`). `DECISION_MODEL=none` turns this tier off, and the LLM decides |
 | `MEDIA_PARAMS_JSON` | Extra or replaced vision request fields. A `null` value removes a field |
 | `MEDIA_BASE_URL`, `MEDIA_MODEL` | The vision model. Only `build-media-index` uses it |
 | `DATABASE_URL` | Postgres. Unset means "read the SQLite files" |

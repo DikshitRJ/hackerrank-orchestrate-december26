@@ -29,6 +29,7 @@ pub struct DecisionClient<C = NoCache> {
     model: String,
     api_key: String,
     mode: ModelMode,
+    openai: bool,
     cache: C,
 }
 
@@ -46,9 +47,12 @@ impl DecisionClient<NoCache> {
             .timeout(TIMEOUT)
             .build()
             .map_err(|e| Error::Other(format!("decision client: {e}")))?;
+        let openai = crate::openai::is_openai(&endpoint.base_url, &endpoint.model);
+        let path = if openai { "decisions" } else { "systemone" };
         Ok(Self {
             http,
-            url: format!("{}/systemone", endpoint.base_url.trim_end_matches('/')),
+            openai,
+            url: format!("{}/{path}", endpoint.base_url.trim_end_matches('/')),
             model: endpoint.model.clone(),
             api_key: endpoint.api_key.clone(),
             mode,
@@ -58,6 +62,16 @@ impl DecisionClient<NoCache> {
 }
 
 impl<C: DecisionCache> DecisionClient<C> {
+    /// Model name, as the usage report shows it.
+    pub fn model(&self) -> &str {
+        &self.model
+    }
+
+    /// Provider name: `openai` for the Decisions API, else `systemone`.
+    pub fn provider(&self) -> &'static str {
+        if self.openai { "openai" } else { "systemone" }
+    }
+
     /// Replaces the cache.
     ///
     /// # Arguments
@@ -69,6 +83,7 @@ impl<C: DecisionCache> DecisionClient<C> {
             model: self.model,
             api_key: self.api_key,
             mode: self.mode,
+            openai: self.openai,
             cache,
         }
     }
@@ -154,11 +169,16 @@ impl<C: DecisionCache> DecisionClient<C> {
     /// One HTTP call. The error says whether a retry can help.
     async fn post(&self, request: &Request) -> std::result::Result<String, (bool, String)> {
         let transport = |e: reqwest::Error| (true, format!("decision call: {e}"));
+        let body = if self.openai {
+            crate::openai::to_openai(request)
+        } else {
+            serde_json::to_value(request).map_err(|e| (false, e.to_string()))?
+        };
         let response = self
             .http
             .post(&self.url)
             .bearer_auth(&self.api_key)
-            .json(request)
+            .json(&body)
             .send()
             .await
             .map_err(transport)?;
@@ -167,7 +187,12 @@ impl<C: DecisionCache> DecisionClient<C> {
             let retry = status.is_server_error() || status.as_u16() == 429;
             return Err((retry, format!("decision call: HTTP {status}")));
         }
-        response.text().await.map_err(transport)
+        let text = response.text().await.map_err(transport)?;
+        if self.openai {
+            crate::openai::from_openai(&text).map_err(|e| (false, e))
+        } else {
+            Ok(text)
+        }
     }
 }
 

@@ -164,8 +164,8 @@ pub async fn resolve(
             match client.decide(&state, &qs).await {
                 Ok(resp) => {
                     calls.push(ModelCall {
-                        provider: "systemone".into(),
-                        model: "laya".into(),
+                        provider: client.provider().into(),
+                        model: client.model().into(),
                         purpose: "requirement_check".into(),
                         request_hash: String::new(),
                         input_tokens: resp.usage.as_ref().map_or(0, |u| u.input_tokens),
