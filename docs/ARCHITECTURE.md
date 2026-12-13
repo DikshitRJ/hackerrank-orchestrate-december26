@@ -71,6 +71,10 @@ sequenceDiagram
     loop each case of the campaign
         M->>S: parse question and limit notes
         S-->>M: CaseSpec + unbound facts
+        opt unparsed sentences
+            M->>W: extract caps and counts
+            W-->>M: classified sentences (code applies checked ones, flags the rest)
+        end
         opt unbound facts or unknown notes
             M->>L: batched choice questions
             L-->>M: answers + confidence

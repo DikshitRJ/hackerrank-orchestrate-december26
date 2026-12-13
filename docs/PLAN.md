@@ -78,7 +78,7 @@ flowchart LR
 ## Current focus
 
 - All 25 tasks of `campaign-agent-architecture` and issues #44, #47, #51 and #53 are merged.
-- Final run: 498 PASS, 2 WARN, 0 FAIL on the 500 scored cases; 37/37 PASS on the samples. The replay matches the live run byte for byte.
+- Final run: 500 PASS, 0 WARN, 0 FAIL on the 500 scored cases; 37/37 PASS on the samples. The replay matches the live run byte for byte. [IMPROVEMENTS.md](IMPROVEMENTS.md) shows the four fixes since the first release.
 - Next: the release PR `development` to `main`. After the session ends, the user builds `chat_transcript.zip` and uploads.
 
 ## Open questions
@@ -86,7 +86,7 @@ flowchart LR
 | Question | Effect | Default |
 |---|---|---|
 | Audio transcripts for videos | Few cases depend on speech | Not in version 1 |
-| case_572 and case_64 get the same ad | 2 WARNs | The comparison picks ad_131 for case_572 at a 0.65 share, below 0.85, so the verdicts stay |
+| 12 extraction flags not checked | A flag can hide a missed rule, as in case_477 | Listed in the traces as "not applied" |
 
 ## Learned
 
@@ -100,7 +100,9 @@ flowchart LR
 - 2026-12-13: The Decisions API confidence field varies between phrasings. The share of the ad probability is the steadier measure for a comparison.
 - 2026-12-13: The adversarial review found one real engine gap: fixed booking options (case_293, case_442) fell back to greedy. Its other checked disagreements were reviewer errors.
 - 2026-12-13: Compose `environment:` overrides `env_file:`, so a cloud `.env` reached the host Ollama until the base URLs fell back to the host values.
-- 2026-12-13: A full 500-case run costs about $0.32. Recordings make reruns free when the prompts do not change, so tune on the samples first.
+- 2026-12-13: A count rule ("can reserve only one") is not an exclusion. The reviewer excluded both bookings of case_477, and our evaluator passed the empty plan.
+- 2026-12-13: Three phrasings of a close comparison agree on case_572 (mean share 0.76) where one phrasing gave 0.65.
+- 2026-12-13: A full 500-case run cost about $0.32 at the first release and $0.42 now. Recordings make reruns free when the prompts do not change, so tune on the samples first.
 
 ## Done log
 
@@ -114,3 +116,5 @@ flowchart LR
 | 2026-12-13 | Placement comparison, standout citations, date check; final run 498/2/0 (#47) |
 | 2026-12-13 | Compose cloud base URLs (#52); fixed booking options and decision cache counts (#54) |
 | 2026-12-13 | Docstrings on every private function; rustdoc check in CI |
+| 2026-12-13 | On-screen text per frame, exclusion guards, media cost in the usage report (#58) |
+| 2026-12-13 | Self-consistency for close calls, extraction of unparsed sentences, count-rule guard; final run 500/0/0 (#60) |

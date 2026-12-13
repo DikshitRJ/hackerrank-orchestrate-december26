@@ -50,6 +50,10 @@ Specs: `openspec/specs/` (from the archived change `openspec/changes/archive/202
 | creative-analysis | Unchanged asset is skipped | `ca-media/tests/index.rs` `indexes_then_skips_unchanged_assets` |
 | creative-analysis | Index every media asset once (scan, frame plan) | `ca-media/tests/index.rs`, `ca-media/src/plan.rs` |
 | creative-analysis | Other scenarios | tasks #9 and #14 |
+| creative-analysis | Video checks see each frame's on-screen text | `ca-agent/tests/agent.rs` `video_frames_carry_their_on_screen_text` |
+| creative-analysis | A close comparison settles only when three phrasings agree | `ca-agent/src/constraints.rs` `a_close_call_settles_only_when_every_phrasing_agrees` |
+| request-constraints | An exclusion needs a restricting sentence and no bare count of one | `ca-agent/src/constraints.rs` `only_a_restricting_sentence_grounds_an_exclusion` |
+| request-constraints | An extracted cap or count must state its number | `ca-agent/src/extract.rs` `a_number_must_be_stated_in_the_quote` |
 | run-observability | Decision trace for a case | `ca-store/tests/store.rs` `logs_a_case_and_reads_it_back` |
 | run-observability | Reproduce the submission (cache) | `ca-store/tests/store.rs` `replay_returns_recorded_bytes_and_fails_on_a_miss` |
 | run-observability | Export traces and usage | task #16 |
