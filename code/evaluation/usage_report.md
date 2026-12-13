@@ -1,0 +1,44 @@
+# Token usage and cost
+
+Run of `campaign-agent` that produced `output.csv`: 500 requests, mode `live`.
+
+## Agent run
+
+| Provider | Model | Calls | From cache | Input tokens | Output tokens | Total tokens | Est. cost (USD) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| openai | gpt-6-luna | 91 | 0 | 49190 | 0 | 49190 | 0.0049 |
+| openai-compatible | gpt-6-luna | 559 | 53 | 2634306 | 105999 | 2740305 | 0.3164 |
+| **Total** | | 650 | 53 | 2683496 | 105999 | 2789495 | 0.3213 |
+
+| Per request | Value |
+| --- | ---: |
+| Model calls | 1.30 |
+| Input tokens | 5367.0 |
+| Output tokens | 212.0 |
+| Total tokens | 5579.0 |
+| Est. cost (USD) | 0.000643 |
+
+### Calls by purpose
+
+| Purpose | Calls | Input tokens | Output tokens |
+| --- | ---: | ---: | ---: |
+| constraints | 53 | 61228 | 3034 |
+| narrative | 506 | 2573078 | 102965 |
+| requirement_check | 82 | 41155 | 0 |
+| requirement_compare | 9 | 8035 | 0 |
+
+## Media index build (one time, cached by file hash)
+
+The agent reads the stored descriptions; a run makes no vision calls.
+
+| Provider | Model | Calls | From cache | Input tokens | Output tokens | Total tokens | Est. cost (USD) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ollama | gpt-6-luna | 373 | 0 | 236363 | 78732 | 315095 | 0.0630 |
+| **Total** | | 373 | 0 | 236363 | 78732 | 315095 | 0.0630 |
+
+## Notes
+
+- Prices used (USD per million tokens): gpt-6-luna: $0.1/M input, $0.5/M output.
+- Calls served from the response cache are counted with the tokens of the recorded call; they cost nothing again.
+- The decision model (systemone) reports input tokens only.
+- SQL check against `run.model_calls` for run 5: 650 calls, 2683496 input and 105999 output tokens. The totals match.

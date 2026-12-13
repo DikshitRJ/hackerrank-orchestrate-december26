@@ -15,15 +15,15 @@
 ## 3. Engine
 
 - [x] 3.1 [feat] Implement evidence resolution (eligible scopes, outcome precedence, distractor rows, metric statuses, every secondary check, cohort bounds, delivery pooling, remaining capacity, contribution unit values, limit in force) with tests for every `evidence-resolution` scenario using case_37, case_59, case_62, case_63, case_85, case_429, case_642 and case_643 (importance: 5) (depends: 2.2) <!-- gh:#6 -->
-- [ ] 3.2 [feat] Implement the greedy solver with scope caps, ad limits and budget reconciliation; verify an integration test matches all 37 sample allocations and unallocated amounts (importance: 5) (depends: 3.1) <!-- gh:#7 -->
+- [x] 3.2 [feat] Implement the greedy solver with scope caps, ad limits and budget reconciliation; verify an integration test matches all 37 sample allocations and unallocated amounts (importance: 5) (depends: 3.1) <!-- gh:#7 -->
 - [x] 3.3 [feat] Add solver modes for indivisible blocks, full-budget alternatives with contribution and incentive, shared caps, minimum outcomes and rollout-then-test; verify tests on case_59, case_63, case_82, case_139 and case_636/637 (importance: 5) (depends: 3.2, 4.1) <!-- gh:#8 -->
-- [ ] 3.4 [feat] Implement A/B analysis with arm pooling and element isolation, asked figures, test cost, sample size and timing, slot options, reference-delivery comparability, and video segment rates; verify tests on case_32, case_34, case_41 and case_636/637 (importance: 4) (depends: 3.1) <!-- gh:#9 -->
+- [x] 3.4 [feat] Implement A/B analysis with arm pooling and element isolation, asked figures, test cost, sample size and timing, slot options, reference-delivery comparability, and video segment rates; verify tests on case_32, case_34, case_41 and case_636/637 (importance: 4) (depends: 3.1) <!-- gh:#9 -->
 
 ## 4. Request constraints
 
 - [x] 4.1 [feat] Implement `CaseSpec`, rule parsers for the 11 request templates and known limit-note phrasings, and the unconsumed-fact check; verify a test reports the share of scored requests with every fact bound and lists the leftovers (importance: 5) (depends: 2.2) <!-- gh:#10 -->
 - [x] 4.2 [feat] Implement the systemone `DecisionClient` with batched questions, caching hooks and a threshold calibration command; verify tests against a mock server and a calibration report on rule-labelled items (importance: 3) (depends: 1.1) <!-- gh:#11 -->
-- [ ] 4.3 [feat] Wire the rules, Laya and LLM cascade with rig tools (read-only data and math tools, `propose_constraint`, `exclude_pair`) and proposal validation; verify replayed tests where Laya and LLM tiers each resolve a case and an invalid proposal is rejected (importance: 4) (depends: 3.3, 4.1, 4.2, 6.1) <!-- gh:#12 -->
+- [x] 4.3 [feat] Wire the rules, Laya and LLM cascade with rig tools (read-only data and math tools, `propose_constraint`, `exclude_pair`) and proposal validation; verify replayed tests where Laya and LLM tiers each resolve a case and an invalid proposal is rejected (importance: 4) (depends: 3.3, 4.1, 4.2, 6.1) <!-- gh:#12 -->
 
 ## 5. Media
 
@@ -39,7 +39,7 @@
 
 - [x] 7.1 [feat] Implement the `output` crate with contract types that follow sample conventions, the CSV writer and a Rust contract checker; verify `sample_output.csv` parses and re-serialises unchanged (importance: 4) (depends: 1.1) <!-- gh:#17 -->
 - [x] 7.2 [feat] Implement the fact pack, the rig narrative writer, number, citation and sub-question validators, and template fallback; verify an invented number is rejected and the template output passes the contract check (importance: 4) (depends: 3.4, 6.1, 7.1) <!-- gh:#18 -->
-- [ ] 7.3 [feat] Implement the `campaign-agent` binary with the per-campaign loop, concurrency limits, and live and replay modes; verify the sample run writes 37 contract-valid rows and two replay runs are byte-identical (importance: 5) (depends: 3.3, 3.4, 4.3, 5.2, 6.2, 7.2) <!-- gh:#19 -->
+- [x] 7.3 [feat] Implement the `campaign-agent` binary with the per-campaign loop, concurrency limits, and live and replay modes; verify the sample run writes 37 contract-valid rows and two replay runs are byte-identical (importance: 5) (depends: 3.3, 3.4, 4.3, 5.2, 6.2, 7.2) <!-- gh:#19 -->
 
 ## 8. Evaluation
 
