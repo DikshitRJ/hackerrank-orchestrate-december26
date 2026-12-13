@@ -198,13 +198,26 @@ async fn main() -> Result<()> {
     }
     let mut rows = Vec::new();
     let mut calls: Vec<ModelCall> = Vec::new();
+    let mut misses: Vec<String> = Vec::new();
     for t in tasks {
         let res = t.await?;
+        // A miss falls back to the template inside the case; in replay it means the settings differ.
+        if cfg.mode == ModelMode::Replay && res.trace.to_string().contains("replay cache miss") {
+            misses.push(res.row.case_id.clone());
+        }
         if let (Some(s), Some(r)) = (&store, run) {
             log_case(s, r, &res).await?;
         }
         calls.extend(res.calls);
         rows.push(res.row);
+    }
+    if !misses.is_empty() {
+        misses.sort();
+        anyhow::bail!(
+            "{} cases missed the recordings in replay mode (first: {}). LLM_MODEL, LLM_PARAMS_JSON and DECISION_MODEL must match the recorded run: copy .env.example to .env",
+            misses.len(),
+            misses[0]
+        );
     }
     let order: Vec<String> = pool.iter().map(|r| r.case_id.clone()).collect();
     rows.sort_by_key(|r| order.iter().position(|c| *c == r.case_id));
