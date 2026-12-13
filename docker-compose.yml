@@ -1,9 +1,27 @@
 # Docker Compose stack for the campaign agent.
-# Default: postgres, seed, agent, evaluate. Profile "index": media indexer.
-# Profile "local-models": an Ollama container (otherwise the host Ollama is used).
+# Run the pipeline: docker compose up --build
+# Seed reads code/media_index/media_index.sqlite when that file exists.
+# Run the media indexer: docker compose --profile media run --rm media-index
+# Start container Ollama: docker compose --profile ollama up -d ollama
+# Set COMPOSE_*_BASE_URL to http://ollama:11434/v1 to use container Ollama.
 # Values come from .env (copy .env.example); every value has a local default.
 # Containers use the COMPOSE_*_BASE_URL variables, because localhost inside a container is the container.
 name: campaign-agent
+
+x-model-env: &model-env
+  CAMPAIGN_MODE: ${CAMPAIGN_MODE:-live}
+  CAMPAIGN_CONCURRENCY: ${CAMPAIGN_CONCURRENCY:-4}
+  OPENAI_BASE_URL: ${COMPOSE_OPENAI_BASE_URL:-http://host.docker.internal:11434/v1}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  LLM_MODEL: ${LLM_MODEL:-gemma4}
+  LLM_PARAMS_JSON: ${LLM_PARAMS_JSON:-}
+  MODEL_PRICES_JSON: ${MODEL_PRICES_JSON:-}
+  DECISION_BASE_URL: ${COMPOSE_DECISION_BASE_URL:-http://host.docker.internal:11434/v1}
+  DECISION_API_KEY: ${DECISION_API_KEY:-}
+  DECISION_MODEL: ${DECISION_MODEL:-laya}
+  MEDIA_BASE_URL: ${COMPOSE_MEDIA_BASE_URL:-http://host.docker.internal:11434/v1}
+  MEDIA_API_KEY: ${MEDIA_API_KEY:-}
+  MEDIA_MODEL: ${MEDIA_MODEL:-gemma4}
 
 x-app: &app
   build:
@@ -11,6 +29,7 @@ x-app: &app
     dockerfile: docker/Dockerfile
   image: campaign-agent:dev
   working_dir: /work
+  entrypoint: ["/bin/sh", "-c", "[ -n \"$${LLM_PARAMS_JSON:-}\" ] || unset LLM_PARAMS_JSON; [ -n \"$${MODEL_PRICES_JSON:-}\" ] || unset MODEL_PRICES_JSON; exec \"$$@\"", "--"]
   volumes:
     - .:/work
   env_file:
@@ -46,17 +65,17 @@ services:
     <<: *app
     command: ["seed"]
     environment:
+      <<: *model-env
       DATASET_DIR: /work/dataset
       DATABASE_URL: postgres://${POSTGRES_USER:-campaign}:${POSTGRES_PASSWORD:-campaign}@postgres:5432/${POSTGRES_DB:-campaign}
 
   agent:
     <<: *app
-    command: ["campaign-agent", "--requests", "dataset/marketing_requests.csv", "--output", "output.csv"]
+    command: ["campaign-agent"]
     environment:
+      <<: *model-env
       DATASET_DIR: /work/dataset
       DATABASE_URL: postgres://campaign_agent:${AGENT_DB_PASSWORD:-agent}@postgres:5432/${POSTGRES_DB:-campaign}
-      OPENAI_BASE_URL: ${COMPOSE_OPENAI_BASE_URL:-http://host.docker.internal:11434/v1}
-      DECISION_BASE_URL: ${COMPOSE_DECISION_BASE_URL:-http://host.docker.internal:11434/v1}
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,8 +84,20 @@ services:
 
   evaluate:
     <<: *app
-    command: ["evaluate", "--output", "output.csv", "--report", "code/evaluation/evaluation.md"]
+    command: ["evaluate"]
     environment:
+      <<: *model-env
+      DATASET_DIR: /work/dataset
+      DATABASE_URL: postgres://campaign_eval:${EVAL_DB_PASSWORD:-eval}@postgres:5432/${POSTGRES_DB:-campaign}
+    depends_on:
+      agent:
+        condition: service_completed_successfully
+
+  usage-report:
+    <<: *app
+    command: ["usage-report", "--usage", "code/traces/usage.json", "--out", "code/evaluation/usage_report.md"]
+    environment:
+      <<: *model-env
       DATASET_DIR: /work/dataset
       DATABASE_URL: postgres://campaign_eval:${EVAL_DB_PASSWORD:-eval}@postgres:5432/${POSTGRES_DB:-campaign}
     depends_on:
@@ -75,16 +106,16 @@ services:
 
   media-index:
     <<: *app
-    profiles: ["index"]
+    profiles: ["media"]
     command: ["build-media-index"]
     depends_on: []
     environment:
+      <<: *model-env
       DATASET_DIR: /work/dataset
-      MEDIA_BASE_URL: ${COMPOSE_MEDIA_BASE_URL:-http://host.docker.internal:11434/v1}
 
   ollama:
     image: ollama/ollama:latest
-    profiles: ["local-models"]
+    profiles: ["ollama"]
     ports:
       - "127.0.0.1:${OLLAMA_PORT:-11435}:11434"
     volumes:

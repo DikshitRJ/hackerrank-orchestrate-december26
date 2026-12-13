@@ -15,7 +15,7 @@ The user asked for a dockerized stack with Postgres seeded from every SQLite tab
 - `docker-compose.yml` runs `postgres:18` with a named volume and a health check.
 - Schemas: `dataset` (seeded, read-only to app roles), `run`, `cache`, `eval`.
 - Roles: the owner seeds and migrates; `campaign_agent` writes rows in `run` and `cache`; `campaign_eval` writes rows in `eval`.
-- App services (seed, agent, evaluate) run by default; media indexer in profile `index`; Ollama in `local-models`. Models default to the host Ollama.
+- App services (seed, agent, evaluate) run by default; media indexer in profile `media`; Ollama in `ollama`. Models default to the host Ollama.
 - Loaders also read the SQLite files directly, so a reviewer can run without Docker.
 
 ## Consequences

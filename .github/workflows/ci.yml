@@ -68,6 +68,9 @@ jobs:
           workspaces: code
       - name: Tests
         run: cargo test --workspace --locked
+      - name: Compose pipeline configuration
+        working-directory: .
+        run: bash code/docker/test-compose.sh
 
   ci:
     name: ci
