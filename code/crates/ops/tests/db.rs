@@ -2,7 +2,7 @@
 //!
 //! Needs `DATABASE_URL`; skips otherwise. Functions: `the_schema_runs_twice_and_a_key_queues_once`.
 
-/// Runs the schema twice and queues one job twice with the same key.
+/// Runs the schema three times at once and queues one job twice with the same key.
 #[tokio::test]
 async fn the_schema_runs_twice_and_a_key_queues_once() -> anyhow::Result<()> {
     let Ok(url) = std::env::var("DATABASE_URL") else {
@@ -10,8 +10,14 @@ async fn the_schema_runs_twice_and_a_key_queues_once() -> anyhow::Result<()> {
         return Ok(());
     };
     let pool = sqlx::PgPool::connect(&url).await?;
-    ca_ops::db::migrate(&pool).await?;
-    ca_ops::db::migrate(&pool).await?;
+    let (a, b, c) = tokio::join!(
+        ca_ops::db::migrate(&pool),
+        ca_ops::db::migrate(&pool),
+        ca_ops::db::migrate(&pool)
+    );
+    a?;
+    b?;
+    c?;
     let key = format!(
         "db-test-{}",
         chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0)
