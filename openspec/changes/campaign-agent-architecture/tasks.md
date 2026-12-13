@@ -28,7 +28,7 @@
 ## 5. Media
 
 - [ ] 5.1 [feat] Implement `build-media-index` with ffmpeg frames at segment boundaries and every second and gemma4 descriptions with on-screen text, cached by file hash; verify all 88 assets have facts and a rerun makes no model calls (importance: 4) (depends: 1.1) <!-- gh:#13 -->
-- [ ] 5.2 [feat] Implement creative requirement checks on the media as served (signed crops included), language checks, targeted questions, multiple frames and majority vote; verify case_78 excludes the black shoe ad, case_236 excludes the text-only ad and case_638/639 differ on the crop (importance: 4) (depends: 4.1, 5.1) <!-- gh:#14 -->
+- [x] 5.2 [feat] Implement creative requirement checks on the media as served (signed crops included), language checks, targeted questions, multiple frames and majority vote; verify case_78 excludes the black shoe ad, case_236 excludes the text-only ad and case_638/639 differ on the crop (importance: 4) (depends: 4.1, 5.1) <!-- gh:#14 -->
 
 ## 6. Observability
 
