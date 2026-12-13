@@ -4,7 +4,9 @@
 //! known instruction phrasing consumes goes to [`CaseSpec::leftovers`] for the decision model or
 //! the LLM.
 
-use crate::{CaseSpec, CohortBound, Fact, Mode, Requirement, SharedCap, TestPricing};
+use crate::{
+    BookingLeg, BookingOption, CaseSpec, CohortBound, Fact, Mode, Requirement, SharedCap, TestPricing,
+};
 use ca_data::bundle::CaseBundle;
 use regex::Regex;
 use std::sync::LazyLock;
@@ -31,6 +33,26 @@ re!(
 );
 re!(ONE_BLOCK, r"Book at most one complete block|No partial blocks");
 re!(ALTERNATIVE, r"full-budget alternatives");
+re!(
+    OPTION_SOLO,
+    r"^([^:]+): spend \$([\d.]+) on (ad_\d+) in (.+?) for (\d+) qualifying \w+ from (\d+) installs with (\d+) expected \w+?s?\.$"
+);
+re!(
+    OPTION_BUNDLE,
+    r"^([^:]+): spend \$([\d.]+) on (.+?) (ad_\d+) for (\d+) qualifying \w+ and \$([\d.]+) on (.+?) (ad_\d+) for (\d+)\.$"
+);
+re!(
+    BUNDLE_PROJECTS,
+    r"^The bundle projects (\d+) \w+? from (\d+) (.+?) installs and (\d+) from (\d+) (.+?) installs\.$"
+);
+re!(
+    OPTION_RULES,
+    r"fixed booking options|Buy each option at most once|The bundle overlaps both standalone buys|cannot be prorated|combined projected \w+ and install counts|account-wide \d+% rate for rollout approval|State the planned counts and which option|Use the SQLite scope and current ad caps|rollout to maximize expected"
+);
+re!(
+    MARKET_LIMIT,
+    r"There is also a ([\d.]+)% \w+ cap in every funded market"
+);
 re!(
     SIGNED_UNIT,
     r"signed contribution terms published and effective on (\d{4}-\d\d-\d\d) are \$([\d.]+) per qualifying unit for (ad_\d+) and \$([\d.]+) for (ad_\d+)"
@@ -139,6 +161,9 @@ fn word_num(s: &str) -> Option<i64> {
         .or_else(|| w.iter().position(|x| x.eq_ignore_ascii_case(s)).map(|i| i as i64))
 }
 
+/// A bundle market's projected secondary counts: (market, events, installs).
+type MarketCounts = (String, Option<i64>, Option<i64>);
+
 fn money(s: &str) -> Option<f64> {
     s.replace(',', "").trim_end_matches('.').parse().ok()
 }
@@ -218,6 +243,7 @@ pub fn parse(b: &CaseBundle) -> CaseSpec {
     let mut priced = false;
     let mut cohort: Option<(i64, i64, i64)> = None;
     let mut known: Option<i64> = None;
+    let mut bundle_counts: Option<[MarketCounts; 2]> = None;
     for s in sentences(&req.question) {
         let mut used = false;
         if let Some(c) = MIN_OUTCOMES.captures(&s) {
@@ -240,6 +266,56 @@ pub fn parse(b: &CaseBundle) -> CaseSpec {
         if ONE_BLOCK.is_match(&s) {
             spec.mode = Mode::OneBlock;
             fact(&mut spec, "one_block", &s);
+            used = true;
+        }
+        if let Some(c) = OPTION_SOLO.captures(&s) {
+            spec.booking_options.push(BookingOption {
+                name: c[1].trim().to_owned(),
+                legs: vec![BookingLeg {
+                    ad_id: c[3].to_owned(),
+                    region: c[4].to_owned(),
+                    amount_usd: money(&c[2]).unwrap_or(0.0),
+                    outcomes: c[5].parse().unwrap_or(0),
+                    installs: c[6].parse().ok(),
+                    events: c[7].parse().ok(),
+                }],
+                bundle: false,
+            });
+            fact(&mut spec, "booking_option", &s);
+            used = true;
+        }
+        if let Some(c) = OPTION_BUNDLE.captures(&s) {
+            let leg = |usd: &str, region: &str, ad: &str, n: &str| BookingLeg {
+                ad_id: ad.to_owned(),
+                region: region.to_owned(),
+                amount_usd: money(usd).unwrap_or(0.0),
+                outcomes: n.parse().unwrap_or(0),
+                installs: None,
+                events: None,
+            };
+            spec.booking_options.push(BookingOption {
+                name: c[1].trim().to_owned(),
+                legs: vec![leg(&c[2], &c[3], &c[4], &c[5]), leg(&c[6], &c[7], &c[8], &c[9])],
+                bundle: true,
+            });
+            fact(&mut spec, "booking_option", &s);
+            used = true;
+        }
+        if let Some(c) = BUNDLE_PROJECTS.captures(&s) {
+            bundle_counts = Some([
+                (c[3].to_owned(), c[1].parse().ok(), c[2].parse().ok()),
+                (c[6].to_owned(), c[4].parse().ok(), c[5].parse().ok()),
+            ]);
+            fact(&mut spec, "booking_option", &s);
+            used = true;
+        }
+        if let Some(c) = MARKET_LIMIT.captures(&s) {
+            spec.market_limit_pct = c[1].parse().ok();
+            fact(&mut spec, "market_limit", &s);
+            used = true;
+        }
+        if OPTION_RULES.is_match(&s) {
+            fact(&mut spec, "booking_option_rule", &s);
             used = true;
         }
         if ALTERNATIVE.is_match(&s) {
@@ -382,6 +458,20 @@ pub fn parse(b: &CaseBundle) -> CaseSpec {
                 .and_then(|c| month_day(&c[1], &req.as_of));
         }
         spec.test_pricing = Some(pricing);
+    }
+    // The bundle's projected secondary counts come in their own sentence; attach them by market.
+    if let Some(counts) = bundle_counts {
+        for o in spec.booking_options.iter_mut().filter(|o| o.bundle) {
+            for leg in &mut o.legs {
+                if let Some((_, events, installs)) = counts.iter().find(|(r, _, _)| *r == leg.region) {
+                    leg.events = *events;
+                    leg.installs = *installs;
+                }
+            }
+        }
+    }
+    if spec.booking_options.len() >= 2 {
+        spec.mode = Mode::FixedOptions;
     }
     spec
 }

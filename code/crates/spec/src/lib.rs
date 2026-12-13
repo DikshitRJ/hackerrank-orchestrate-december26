@@ -22,6 +22,37 @@ pub enum Mode {
     OneBlock,
     /// Full-budget reservations: pick the one with the highest positive projected net value.
     FullBudgetAlternative,
+    /// Fixed booking options from a signed plan: book the legal combination with the most
+    /// projected outcomes.
+    FixedOptions,
+}
+
+/// One market buy inside a fixed booking option.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct BookingLeg {
+    /// The ad bought.
+    pub ad_id: String,
+    /// The market, as the request names it (matched to a scope region).
+    pub region: String,
+    /// Fixed price of the leg.
+    pub amount_usd: f64,
+    /// Projected qualifying outcomes.
+    pub outcomes: i64,
+    /// Projected installs, the secondary-rate denominator.
+    pub installs: Option<i64>,
+    /// Projected secondary events (for example uninstalls), the numerator.
+    pub events: Option<i64>,
+}
+
+/// One fixed booking option: bought whole or not at all, at most once.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct BookingOption {
+    /// The option's name in the request, for example "Seattle video".
+    pub name: String,
+    /// Its market buys.
+    pub legs: Vec<BookingLeg>,
+    /// True for a bundle that overlaps the standalone buys and cannot join them.
+    pub bundle: bool,
 }
 
 /// A spend cap shared by several ads.
@@ -123,6 +154,12 @@ pub struct Fact {
 pub struct CaseSpec {
     /// Solver mode.
     pub mode: Mode,
+    /// Fixed booking options, for [`Mode::FixedOptions`].
+    #[serde(default)]
+    pub booking_options: Vec<BookingOption>,
+    /// A secondary-rate cap that every funded market must meet on its own, in percent.
+    #[serde(default)]
+    pub market_limit_pct: Option<f64>,
     /// Minimum confirmed outcomes before a pair can be funded.
     pub min_outcomes: Option<i64>,
     /// Caps shared across ads.

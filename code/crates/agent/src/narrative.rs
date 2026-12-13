@@ -164,6 +164,24 @@ fn check(f: &CaseFacts, a: &Allowed, d: &Draft, need_test: bool) -> Vec<String> 
     if d.rationale.trim().is_empty() {
         e.push("rationale is empty".into());
     }
+    // A fixed-options plan: the rationale must name the booked options and their outcome total.
+    if let Some(b) = &f.plan.booking {
+        let text = d.rationale.to_lowercase();
+        for name in &b.options {
+            if !text.contains(&name.to_lowercase()) {
+                e.push(format!(
+                    "rationale: name the booked option \"{name}\" (plan.booked_combination)"
+                ));
+            }
+        }
+        let total = states_count(&text, b.projected_outcomes);
+        if !total {
+            e.push(format!(
+                "rationale: state the booked combination's {} projected outcomes",
+                b.projected_outcomes
+            ));
+        }
+    }
     for (i, r) in d.creative_recommendations.iter().enumerate() {
         if let Some(id) = &r.ad_variant_id
             && !a.knows(id)
@@ -340,4 +358,29 @@ pub async fn write(f: &CaseFacts, llm: &Llm) -> (Narrative, Vec<ModelCall>) {
     let mut n = template(f);
     n.rejected = rejected;
     (n, calls)
+}
+
+/// Tells whether a text states a count as a whole number (so 20 does not match "$120" or "20.5").
+///
+/// # Arguments
+/// * `text` - the text to search.
+/// * `n` - the count.
+///
+/// # Returns
+/// True when the count appears on its own.
+fn states_count(text: &str, n: i64) -> bool {
+    regex::Regex::new(&format!(r"(?:^|[^\d.$]){n}(?:[^\d.]|\.(?:\D|$)|$)")).is_ok_and(|re| re.is_match(text))
+}
+
+#[cfg(test)]
+mod count_tests {
+    use super::states_count;
+
+    #[test]
+    fn a_count_must_stand_alone() {
+        assert!(states_count("the plan projects 20 orders.", 20));
+        assert!(states_count("orders: 20.", 20));
+        assert!(!states_count("the $120 budget", 20));
+        assert!(!states_count("a 20.5% rate", 20));
+    }
 }

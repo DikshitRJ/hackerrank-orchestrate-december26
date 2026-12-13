@@ -100,3 +100,27 @@ fn reports_unconsumed_sentences() {
     }
     assert!(clean * 2 > all, "most requests are fully bound by rules");
 }
+
+#[test]
+fn reads_fixed_booking_options_with_bundle_counts() {
+    let ds = dataset();
+    let s = spec(&ds, "case_293");
+    assert_eq!(s.mode, Mode::FixedOptions);
+    assert_eq!(s.booking_options.len(), 3);
+    let bundle = s.booking_options.iter().find(|o| o.bundle).expect("bundle");
+    let legs: Vec<_> = bundle
+        .legs
+        .iter()
+        .map(|l| (l.ad_id.as_str(), l.amount_usd, l.outcomes, l.events, l.installs))
+        .collect();
+    assert_eq!(
+        legs,
+        vec![
+            ("ad_13", 42.0, 10, Some(1), Some(12)),
+            ("ad_12", 58.0, 7, Some(1), Some(18))
+        ]
+    );
+    assert_eq!(s.market_limit_pct, None);
+    assert_eq!(spec(&ds, "case_442").market_limit_pct, Some(12.0));
+    assert!(s.leftovers.is_empty(), "{:?}", s.leftovers);
+}

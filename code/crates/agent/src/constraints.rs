@@ -173,7 +173,7 @@ pub async fn resolve(
                         request_hash: String::new(),
                         input_tokens: resp.usage.as_ref().map_or(0, |u| u.input_tokens),
                         output_tokens: 0,
-                        cached: false,
+                        cached: resp.cached,
                         ms: 0,
                     });
                     if let Some(a @ Answer::Choice { choice, .. }) = resp.answers.get("req")
@@ -419,7 +419,7 @@ async fn closest_ad(
                     request_hash: String::new(),
                     input_tokens: resp.usage.as_ref().map_or(0, |u| u.input_tokens),
                     output_tokens: 0,
-                    cached: false,
+                    cached: resp.cached,
                     ms: 0,
                 });
                 // The winner must top "none" and hold the threshold share of the probability

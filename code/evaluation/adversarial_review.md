@@ -2,18 +2,18 @@
 
 Model `gpt-6-luna` solved 43 sampled cases from raw records. The engine plan uses the rule parsers only.
 
-27 agree, 16 disagree, 0 no answer. Tokens: 302071 input, 1942 output.
+28 agree, 15 disagree, 0 no answer. Tokens: 302071 input, 1942 output.
 
 | Case | Group | Result |
 |---|---|---|
+| case_293 | fixed_options/booking_options | agree |
+| case_442 | fixed_options/booking_options | disagree |
 | case_145 | full_budget_alternative/full_budget | agree |
 | case_245 | full_budget_alternative/full_budget | agree |
 | case_128 | greedy/ab_review | disagree |
 | case_196 | greedy/ab_review | agree |
 | case_189 | greedy/audited_rate | disagree |
 | case_209 | greedy/audited_rate | disagree |
-| case_293 | greedy/booking_options | disagree |
-| case_442 | greedy/booking_options | disagree |
 | case_117 | greedy/breakdown | agree |
 | case_169 | greedy/breakdown | agree |
 | case_109 | greedy/conditional_test | agree |
@@ -52,6 +52,12 @@ Model `gpt-6-luna` solved 43 sampled cases from raw records. The engine plan use
 
 ## Differences
 
+### case_442
+
+- ad_12 in scope_294: engine $58.00, LLM $0.00
+- ad_13 in scope_293: engine $42.00, LLM $60.00
+- unallocated: engine $20.00, LLM $60.00
+
 ### case_128
 
 - ad_09 in scope_133: engine $125.00, LLM $0.00
@@ -66,17 +72,6 @@ Model `gpt-6-luna` solved 43 sampled cases from raw records. The engine plan use
 
 - ad_54 in scope_425: engine $0.00, LLM $130.00
 - ad_55 in scope_425: engine $130.00, LLM $0.00
-
-### case_293
-
-- ad_12 in scope_292: engine $58.00, LLM $60.00
-- ad_13 in scope_291: engine $62.00, LLM $60.00
-
-### case_442
-
-- ad_12 in scope_294: engine $58.00, LLM $0.00
-- ad_13 in scope_293: engine $62.00, LLM $60.00
-- unallocated: engine $0.00, LLM $60.00
 
 ### case_111
 

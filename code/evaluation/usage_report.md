@@ -6,24 +6,24 @@ Run of `campaign-agent` that produced `output.csv`: 500 requests, mode `live`.
 
 | Provider | Model | Calls | From cache | Input tokens | Output tokens | Total tokens | Est. cost (USD) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| openai | gpt-6-luna | 91 | 0 | 49190 | 0 | 49190 | 0.0049 |
-| openai-compatible | gpt-6-luna | 559 | 53 | 2634306 | 105999 | 2740305 | 0.3164 |
-| **Total** | | 650 | 53 | 2683496 | 105999 | 2789495 | 0.3213 |
+| openai | gpt-6-luna | 91 | 91 | 49190 | 0 | 49190 | 0.0049 |
+| openai-compatible | gpt-6-luna | 558 | 558 | 2638306 | 105995 | 2744301 | 0.3168 |
+| **Total** | | 649 | 649 | 2687496 | 105995 | 2793491 | 0.3217 |
 
 | Per request | Value |
 | --- | ---: |
 | Model calls | 1.30 |
-| Input tokens | 5367.0 |
+| Input tokens | 5375.0 |
 | Output tokens | 212.0 |
-| Total tokens | 5579.0 |
+| Total tokens | 5587.0 |
 | Est. cost (USD) | 0.000643 |
 
 ### Calls by purpose
 
 | Purpose | Calls | Input tokens | Output tokens |
 | --- | ---: | ---: | ---: |
-| constraints | 53 | 61228 | 3034 |
-| narrative | 506 | 2573078 | 102965 |
+| constraints | 51 | 59151 | 3006 |
+| narrative | 507 | 2579155 | 102989 |
 | requirement_check | 82 | 41155 | 0 |
 | requirement_compare | 9 | 8035 | 0 |
 
@@ -41,4 +41,4 @@ The agent reads the stored descriptions; a run makes no vision calls.
 - Prices used (USD per million tokens): gpt-6-luna: $0.1/M input, $0.5/M output.
 - Calls served from the response cache are counted with the tokens of the recorded call; they cost nothing again.
 - The decision model (systemone) reports input tokens only.
-- SQL check against `run.model_calls` for run 5: 650 calls, 2683496 input and 105999 output tokens. The totals match.
+- SQL check against `run.model_calls` for run 13: 649 calls, 2687496 input and 105995 output tokens. The totals match.

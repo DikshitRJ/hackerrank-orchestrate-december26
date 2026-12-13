@@ -103,6 +103,7 @@ impl<C: DecisionCache> DecisionClient<C> {
         let mut merged = Response {
             answers: BTreeMap::new(),
             usage: None,
+            cached: true,
         };
         let all: Vec<_> = questions.iter().collect();
         for batch in all.chunks(MAX_QUESTIONS) {
@@ -115,6 +116,7 @@ impl<C: DecisionCache> DecisionClient<C> {
             {
                 return Err(Error::Other(format!("decision reply has no answer for {id}")));
             }
+            merged.cached &= reply.cached;
             merged.answers.extend(reply.answers);
             if let Some(u) = reply.usage {
                 let sum = merged.usage.get_or_insert(Usage { input_tokens: 0 });
@@ -147,7 +149,7 @@ impl<C: DecisionCache> DecisionClient<C> {
     async fn send(&self, request: &Request) -> Result<Response> {
         let key = cache_key(request)?;
         if let Some(body) = self.cache.get(&key).await? {
-            return parse(&body);
+            return parse(&body).map(|r| Response { cached: true, ..r });
         }
         if self.mode == ModelMode::Replay {
             return Err(Error::Other(format!("replay cache miss for decision {key}")));
