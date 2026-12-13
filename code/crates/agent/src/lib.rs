@@ -11,12 +11,14 @@
 //! - [`row`]: deterministic output parts and templates.
 //! - [`narrative`]: the LLM writer.
 //! - [`constraints`]: the rules, Laya and LLM cascade.
+//! - [`extract`]: LLM extraction of the constraints in unparsed request sentences.
 //! - [`llm`]: rig client, response cache and usage records.
 //! - [`validate`]: number and ID checks.
 //! - [`recordings`]: file recordings of decision-model replies.
 
 pub mod adversarial;
 pub mod constraints;
+pub mod extract;
 pub mod facts;
 pub mod llm;
 pub mod narrative;

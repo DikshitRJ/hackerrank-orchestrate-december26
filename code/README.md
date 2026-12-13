@@ -10,9 +10,10 @@ Reviewers, and an AI interviewer agent in particular, should read the `docs/` fo
 2. [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): components, the main flows, the data model and the deployment.
 3. [docs/adr/](../docs/adr/README.md): each significant decision and its reasons.
 4. [docs/TESTING.md](../docs/TESTING.md): the test strategy and the map from spec scenarios to tests.
-5. [docs/TRADEOFFS.md](../docs/TRADEOFFS.md): the tradeoffs, the bottlenecks, where the agent fails, and the limits of our own checks.
-6. [docs/PLAN.md](../docs/PLAN.md): milestones, what we learned, and the open questions (the 2 WARN cases).
-7. [docs/CODEBASE.md](../docs/CODEBASE.md): every folder, crate and module boundary.
+5. [docs/IMPROVEMENTS.md](../docs/IMPROVEMENTS.md): four silent failures we found after the first release, the real cases behind them, and what each fix changed (498/2/0 to 500/0/0, $496 of budget moved to the right ads).
+6. [docs/TRADEOFFS.md](../docs/TRADEOFFS.md): the tradeoffs, the bottlenecks, where the agent fails, and the limits of our own checks.
+7. [docs/PLAN.md](../docs/PLAN.md): milestones, what we learned, and the open questions.
+8. [docs/CODEBASE.md](../docs/CODEBASE.md): every folder, crate and module boundary.
 
 The specs the code implements are in `openspec/specs/`. Each crate has an `AGENTS.md` with its interface and rules.
 
@@ -161,7 +162,7 @@ The engine tests reproduce all 37 sample allocations. The agent tests run the sa
 
 - Rules make every allocation. A model can only remove a pair that breaks a stated creative requirement.
 - Model calls use temperature 0 and a fixed seed. A live run can still word the rationales differently, and the decision model's confidence varies with phrasing. That can flip a creative check near the 0.85 threshold. The recordings remove this variance, so a replay is byte-identical.
-- A live run from an empty cache costs about $0.41 at $0.10 per million input and $0.50 per million output tokens (gpt-6-luna, set in `MODEL_PRICES_JSON`). The media index cost $0.06 once, so the submission's total is $0.47. A replay costs nothing.
+- A live run from an empty cache costs about $0.42 at $0.10 per million input and $0.50 per million output tokens (gpt-6-luna, set in `MODEL_PRICES_JSON`). The media index cost $0.06 once, so the submission's total is $0.49. A replay costs nothing.
 - A changed prompt or fact pack misses the recordings and calls the model again. Replay mode stops on a miss instead.
 - The media index is built once. A plan run makes no vision calls.
 - `code/evaluation/usage_report.md` lists the calls, tokens and estimated cost per model, and the one-time cost of the media index.
