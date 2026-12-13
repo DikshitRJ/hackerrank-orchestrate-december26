@@ -5,6 +5,7 @@
 | [IDEA.md](IDEA.md) | The approach: rule emulation, decision cascade, scored-set traps, self-checks |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components, run flow, data model, deployment |
 | [CODEBASE.md](CODEBASE.md) | Stack, folders, crates, boundaries, glossary |
+| [TRADEOFFS.md](TRADEOFFS.md) | Tradeoffs, bottlenecks, failure modes and the limits of our checks |
 | [PLAN.md](PLAN.md) | Goals, milestones, task graph, current focus |
 | [TESTING.md](TESTING.md) | Test strategy, commands, scenario map, CI |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Issues, branches, commits, PRs, releases |

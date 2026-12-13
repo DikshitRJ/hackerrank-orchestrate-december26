@@ -95,3 +95,46 @@ async fn invented_number_falls_back_to_the_template() {
         "the retry is not recorded"
     );
 }
+
+/// Video ads are described per frame; the creative checks and the writer must see each frame's
+/// on-screen text, not only its one-line summary.
+#[test]
+fn video_frames_carry_their_on_screen_text() {
+    let ds = load_files(
+        &root().join("dataset"),
+        &root().join("code/media_index/media_index.sqlite"),
+    )
+    .expect("dataset and media index load");
+    let r = ds
+        .requests
+        .iter()
+        .find(|r| r.case_id == "case_126")
+        .expect("case");
+    let f = analyze(
+        CaseBundle::build(&ds, r),
+        ca_spec::parse::parse(&CaseBundle::build(&ds, r)),
+    );
+    let (ad, text) = f
+        .bundle
+        .ads
+        .iter()
+        .find_map(|a| {
+            let m = a.media_path.as_deref()?;
+            f.bundle
+                .frames
+                .iter()
+                .filter(|x| x.media_path == m)
+                .find_map(|x| {
+                    let t = x.facts.as_ref()?["on_screen_text"].as_array()?.first()?["text"].as_str()?;
+                    Some((a.ad_id.clone(), t.to_owned()))
+                })
+        })
+        .expect("a video ad with on-screen text");
+    let checked = ca_agent::constraints::ad_text(&f, &ad);
+    assert!(checked.contains(&format!("\"{text}\"")), "{checked}");
+    let pack = f.pack().to_string();
+    assert!(
+        pack.contains("on_screen_text") && pack.contains(&text),
+        "pack lacks the frame text"
+    );
+}

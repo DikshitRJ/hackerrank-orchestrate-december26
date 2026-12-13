@@ -17,6 +17,26 @@ use std::collections::BTreeMap;
 /// Laya answers below this confidence go to the LLM.
 pub const THRESHOLD: f64 = 0.85;
 
+/// A word that restricts what may be funded: a negation, "only", "except" and the like, or a count of one.
+static RESTRICTS: std::sync::LazyLock<Option<regex::Regex>> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r"(?i)\b(?:not|no|never|only|except|excluding|without|instead|rather|avoid|exclude|don't|cannot|can't|one)\b").ok()
+});
+
+/// Tells whether a quoted sentence restricts funding, so that it can ground an exclusion.
+///
+/// The LLM reviewer has marked plain instructions and thresholds as exclusions: "First book the
+/// current Copilot ad ...", "The audited rate must be at least 82%." and "Stripe must commit
+/// today's budget ...". A sentence with no restricting word cannot forbid a pair.
+///
+/// # Arguments
+/// * `quote` - the sentence an exclusion quotes.
+///
+/// # Returns
+/// True when the sentence has a restricting word.
+fn restricts(quote: &str) -> bool {
+    RESTRICTS.as_ref().is_some_and(|r| r.is_match(quote))
+}
+
 /// System prompt of the constraint reviewer.
 pub const SYSTEM: &str = include_str!("../prompts/constraints.md");
 
@@ -54,7 +74,15 @@ pub fn ad_text(f: &CaseFacts, ad_id: &str) -> String {
             b.frames
                 .iter()
                 .filter(|x| x.media_path == m)
-                .filter_map(|x| x.summary.as_ref().map(|s| format!("[{} ms] {s}", x.t_ms)))
+                .filter_map(|x| {
+                    let text = crate::facts::frame_text(x);
+                    let shown = if text.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" On screen: {}.", text.join("; "))
+                    };
+                    x.summary.as_ref().map(|s| format!("[{} ms] {s}{shown}", x.t_ms))
+                })
                 .collect()
         })
         .unwrap_or_default();
@@ -280,7 +308,8 @@ pub async fn resolve(
                             let known = f.pairs.iter().any(|x| {
                                 x.ad_id == p.ad_id && p.scope_id.as_ref().is_none_or(|s| *s == x.scope_id)
                             });
-                            if quoted && known {
+                            let restricting = restricts(p.quote.trim());
+                            if quoted && known && restricting {
                                 log.decisions.push(format!(
                                     "llm exclusion {} {:?}: {}",
                                     p.ad_id, p.scope_id, p.reason
@@ -298,7 +327,7 @@ pub async fn resolve(
                                 });
                             } else {
                                 log.rejected.push(format!(
-                                    "exclusion of {} rejected (quote found: {quoted}, pair known: {known})",
+                                    "exclusion of {} rejected (quote found: {quoted}, pair known: {known}, restricting word: {restricting})",
                                     p.ad_id
                                 ));
                             }
@@ -493,5 +522,28 @@ mod closest_tests {
         let p = probs(&[("ad_131", 0.57), ("ad_132", 0.31), ("none", 0.12)]);
         assert!(winner_share("ad_131", &p, &[&a, &b]).unwrap_or(1.0) < super::THRESHOLD);
         assert_eq!(winner_share("none", &p, &[&a, &b]), None);
+    }
+}
+
+#[cfg(test)]
+mod restriction_tests {
+    use super::restricts;
+
+    #[test]
+    fn only_a_restricting_sentence_grounds_an_exclusion() {
+        assert!(!restricts(
+            "First book the current Copilot ad with mature results up to the Northeast rollout cap."
+        ));
+        assert!(!restricts("The audited rate must be at least 82%."));
+        assert!(!restricts(
+            "Stripe must commit today’s budget for the US Eastern Payment Link rollout."
+        ));
+        assert!(restricts("Do not book the video ad in Boston."));
+        assert!(restricts(
+            "The Northeast Lovable account must reserve one workspace creative."
+        ));
+        assert!(restricts(
+            "Seattle has two fixed Starbucks pickup bookings and can reserve only one."
+        ));
     }
 }
