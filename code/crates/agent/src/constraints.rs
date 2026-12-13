@@ -54,7 +54,15 @@ pub fn ad_text(f: &CaseFacts, ad_id: &str) -> String {
             b.frames
                 .iter()
                 .filter(|x| x.media_path == m)
-                .filter_map(|x| x.summary.as_ref().map(|s| format!("[{} ms] {s}", x.t_ms)))
+                .filter_map(|x| {
+                    let text = crate::facts::frame_text(x);
+                    let shown = if text.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" On screen: {}.", text.join("; "))
+                    };
+                    x.summary.as_ref().map(|s| format!("[{} ms] {s}{shown}", x.t_ms))
+                })
                 .collect()
         })
         .unwrap_or_default();
@@ -495,3 +503,4 @@ mod closest_tests {
         assert_eq!(winner_share("none", &p, &[&a, &b]), None);
     }
 }
+

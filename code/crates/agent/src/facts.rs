@@ -63,6 +63,38 @@ fn r(x: Option<f64>) -> Value {
     x.map_or(Value::Null, |v| json!(round2(v)))
 }
 
+/// The on-screen text of one video frame, as `"text" (position)` items without repeats.
+///
+/// The media index stores it in the frame facts. Wording requirements turn on this text, which a
+/// frame's one-line summary often leaves out.
+///
+/// # Arguments
+/// * `frame` - one described video frame.
+///
+/// # Returns
+/// The text items in reading order, empty when the frame shows no text.
+pub fn frame_text(frame: &ca_data::model::MediaFrame) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let items = frame
+        .facts
+        .as_ref()
+        .and_then(|f| f["on_screen_text"].as_array().cloned())
+        .unwrap_or_default();
+    for item in items {
+        let Some(text) = item["text"].as_str().map(str::trim).filter(|t| !t.is_empty()) else {
+            continue;
+        };
+        let entry = match item["position"].as_str().filter(|p| !p.is_empty()) {
+            Some(position) => format!("\"{text}\" ({position})"),
+            None => format!("\"{text}\""),
+        };
+        if !out.contains(&entry) {
+            out.push(entry);
+        }
+    }
+    out
+}
+
 impl CaseFacts {
     /// Region label of a scope, for readable text.
     pub fn region(&self, scope_id: &str) -> String {
@@ -111,7 +143,14 @@ impl CaseFacts {
                         b.frames
                             .iter()
                             .filter(|f| f.media_path == m)
-                            .map(|f| json!({"t_ms": f.t_ms, "summary": f.summary}))
+                            .map(|f| {
+                                let text = frame_text(f);
+                                if text.is_empty() {
+                                    json!({"t_ms": f.t_ms, "summary": f.summary})
+                                } else {
+                                    json!({"t_ms": f.t_ms, "summary": f.summary, "on_screen_text": text})
+                                }
+                            })
                             .collect()
                     })
                     .unwrap_or_default();
