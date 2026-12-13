@@ -11,9 +11,10 @@ Reviewers, and an AI interviewer agent in particular, should read the `docs/` fo
 3. [docs/adr/](../docs/adr/README.md): each significant decision and its reasons.
 4. [docs/TESTING.md](../docs/TESTING.md): the test strategy and the map from spec scenarios to tests.
 5. [docs/IMPROVEMENTS.md](../docs/IMPROVEMENTS.md): four silent failures we found after the first release, the real cases behind them, and what each fix changed (498/2/0 to 500/0/0, $496 of budget moved to the right ads).
-6. [docs/TRADEOFFS.md](../docs/TRADEOFFS.md): the tradeoffs, the bottlenecks, where the agent fails, and the limits of our own checks.
-7. [docs/PLAN.md](../docs/PLAN.md): milestones, what we learned, and the open questions.
-8. [docs/CODEBASE.md](../docs/CODEBASE.md): every folder, crate and module boundary.
+6. [docs/PRODUCTION.md](../docs/PRODUCTION.md): the production layer (`campaign-ops`) for a persistent agent, with what each part brings, measured on the final run.
+7. [docs/TRADEOFFS.md](../docs/TRADEOFFS.md): the tradeoffs, the bottlenecks, where the agent fails, and the limits of our own checks.
+8. [docs/PLAN.md](../docs/PLAN.md): milestones, what we learned, and the open questions.
+9. [docs/CODEBASE.md](../docs/CODEBASE.md): every folder, crate and module boundary.
 
 The specs the code implements are in `openspec/specs/`. Each crate has an `AGENTS.md` with its interface and rules.
 
@@ -120,6 +121,39 @@ All settings come from the environment or `.env`. A change of endpoint needs no 
 | `store` | Postgres run log: runs, cases, decisions, model calls, eval results |
 | `agent` | `campaign-agent` and `usage-report` |
 | `eval` | `evaluate`: recomputes the evidence with direct SQL and gives PASS, WARN or FAIL per case |
+| `ops` | `campaign-ops`: spend guard, job queue, flag review, monitoring and release gate, bandit, media watcher. Reads the outputs, writes only the `ops` schema |
+
+## What changed since the first release
+
+Four silent errors were found and fixed. Each fix is tied to a real case. [docs/IMPROVEMENTS.md](../docs/IMPROVEMENTS.md) has the details.
+
+| Fix | Case that exposed it | Effect |
+|---|---|---|
+| Video checks read each frame's on-screen text | case_394, case_627 funded nothing although the footage shows the required step | Both fund an ad that meets the rule ($260 that sat unspent) |
+| An exclusion must quote a restricting sentence and not a bare count of one | The reviewer read "can reserve only one" as two exclusions; case_477 funded nothing | 9 misread exclusions rejected in 5 cases; case_477 books the $116 block (18 projected orders) |
+| Close comparisons need three phrasings to agree | case_572 funded the wrong ad at a 0.65 share | It funds ad_131, the walkthrough ad; WARN 2 to 0 |
+| Unparsed sentences are read and doubtful ones are flagged | 297 sentences in 153 requests matched no parser | 14 flags in 9 requests; one of them found the case_477 error |
+
+| Measure | First release | Now |
+|---|---:|---:|
+| Evaluator verdicts (PASS / WARN / FAIL) | 498 / 2 / 0 | 500 / 0 / 0 |
+| Worked samples that match | 37 / 37 | 37 / 37 |
+| Requests that fund nothing | 20 | 17 |
+| Budget moved to the right ad | | $496 |
+| Live run cost | $0.32 | $0.42 |
+
+## Production layer
+
+`campaign-ops` (crate `ops`) turns the batch agent into the base of a persistent one. It reads `output.csv` and the traces and writes only to an `ops` schema, so the submission does not change. [docs/PRODUCTION.md](../docs/PRODUCTION.md) has the commands and the limits.
+
+| Part | What it brings, measured on the final run |
+|---|---|
+| `guard` | A person reviews 74 of 500 plans (15%, holding 19% of the spend) at a $150 threshold; a kill switch blocks all plans |
+| `queue` | A new report affects at most 1 case, so a replan costs 0.2% of a full rerun; duplicate jobs are suppressed; up to 1,238 jobs/s with 8 workers |
+| `flags` | 23 review rows from 13 cases instead of 500 trace files; resolved flags become regression cases |
+| `monitor` | The release gate cuts 237 changed rows to the 4 plans that moved, in 14 ms; 10 health thresholds |
+| `bandit` | Thompson sampling ends on the wrong ad in 0.89% of simulated runs against 7.30% for greedy after 20 rounds |
+| `media` | A content-hash scan of 88 assets takes 21 to 68 ms and queues only changed files, which avoids a $0.063 rebuild |
 
 ## How the solution uses comparison results
 
