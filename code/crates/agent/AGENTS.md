@@ -5,7 +5,8 @@
 - Structure:
   - `facts.rs`: runs the engine and builds the fact pack.
   - `row.rs`: allocations, metrics and evidence references, plus the template text.
-  - `constraints.rs`: requirement checks (Laya, then the LLM, then one comparison of the ads when none meets) and quoted exclusions for unbound sentences.
+  - `constraints.rs`: requirement checks (Laya, then the LLM, then one comparison of the ads when none meets, asked in three phrasings when it is close) and quoted exclusions for unbound sentences, with the restricting-word and count-rule guards.
+  - `extract.rs`: classifies the unparsed sentences; applies a checked cap or minimum count and logs the rest as "not applied".
   - `narrative.rs`: the LLM draft, its validation, one retry, and the template fallback.
   - `llm.rs`: rig Chat Completions client with a response cache (`code/recordings/llm/<sha256>.json`).
   - `validate.rs`: number and record ID checks.
