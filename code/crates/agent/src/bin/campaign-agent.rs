@@ -102,10 +102,7 @@ async fn log_case(store: &Store, run: RunId, res: &ca_agent::run::CaseResult) ->
 async fn main() -> Result<()> {
     ca_core::init_tracing();
     let args = Args::parse();
-    let mut cfg = ca_core::Config::from_env()?;
-    if args.replay {
-        cfg.mode = ModelMode::Replay;
-    }
+    let cfg = ca_core::Config::from_env_replay(args.replay)?;
     let pool = match &cfg.database_url {
         Some(url) => Some(
             sqlx::postgres::PgPoolOptions::new()
