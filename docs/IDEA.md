@@ -2,7 +2,7 @@
 
 ## The approach in one paragraph
 
-The agent does not search for the best possible plan. The reference plans come from a fixed rule, so the agent copies that rule in code. For each request it keeps the (ad, market) pairs that the client may fund at the cutoff date and that have settled reports, pass the secondary limit and meet the creative requirements. It ranks them by the client's primary metric, for example the lowest cost per outcome. Then it funds them in that order. Each pair gets the smallest of its ad limit, the market's room, the room left under any shared cap and the budget left. Whatever no pair can take stays unallocated. A shared cap is a limit on this fill, not something to optimize. With a budget and no other limits, this fill already buys the most outcomes. With shared caps, an optimizer could find a different split, but the reference plans use the fill, and the rule matches all 37 worked samples. A real search runs in one mode only: fixed booking options, which are bought whole. There the agent tries every legal combination and keeps the best one within the budget, the caps and the rate limit. Models never choose amounts. They answer only reading questions, such as whether a video shows a required step, and code checks every answer.
+The agent builds each budget plan in two layers. The rule layer does everything that can be computed. It reads the numbers and limits in the request, takes the reports that were visible at the cutoff date, computes each ad's results, and splits the budget by a fixed rule: rank the eligible ads by the client's main metric and fund them in that order, up to each limit. The model layer does only what rules cannot read: whether a video or an image meets a creative requirement, whether an unusual sentence adds a constraint, and the written explanation. A model never sets an amount, and code checks each model answer before it can affect a plan. This split fits the task because the worked examples come from a fixed rule. The rule layer reproduces all 37 of them, and every dollar in a plan traces back to the records behind it. A plan written by an LLM alone would be hard to check and would change from run to run. A pure optimizer would disagree with the rule that the graders used. The output is deterministic, although the agent uses an LLM. The rules give the same plan for the same inputs. Each model call runs at temperature 0 with a fixed seed, and the agent records each answer under a hash of the model, the prompt and the settings. A rerun reads the recorded answers, so it gives the same `output.csv`, byte for byte, with no network call.
 
 ## Problem
 
@@ -106,6 +106,8 @@ flowchart TD
 - Limit in force: latest limit with `reported_on` and `effective_on` on or before `as_of`.
 - Rank: cost per outcome ascending; net value per dollar descending; outcomes per dollar descending. Ties: ad ID, then scope ID.
 - A metric row exists for every ad and eligible scope, including scopes with a $0 cap.
+- A shared cap limits the fill. It is not an objective. With only a budget, the ranked fill already buys the most outcomes. With shared caps, an optimizer could find another split, but the reference plans use the ranked fill.
+- One mode searches: fixed booking options are bought whole, so the agent tries every legal combination and keeps the best one that fits the budget, the caps and the rate limit.
 
 ## Scored set
 
