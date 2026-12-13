@@ -176,7 +176,7 @@ impl CaseFacts {
     ///
     /// The writer may cite one when the request points at it (for example "the 30 Chicago
     /// requests" or "the peer creative"). At most eight, most outcomes first.
-    fn other_deliveries(&self) -> Vec<Value> {
+    pub(crate) fn other_deliveries(&self) -> Vec<Value> {
         let b = &self.bundle;
         let used: Vec<&String> = self.pairs.iter().flat_map(|p| p.delivery_ids.iter()).collect();
         let mut rows: Vec<(i64, Value)> = b
@@ -194,13 +194,20 @@ impl CaseFacts {
                     .max_by(|x, y| x.row.reported_on.cmp(&y.row.reported_on));
                 let count = report.and_then(|o| o.row.count);
                 let source = b.ad(&d.ad_id).map(|a| a.ad_source.clone());
+                // A reference delivery is comparable when it ran in a case scope's region and audience.
+                let matches_case_scope = scope.is_some_and(|s| {
+                    b.scopes
+                        .iter()
+                        .any(|c| c.region == s.region && c.audience == s.audience)
+                });
                 (
                     count.unwrap_or(-1),
                     json!({"delivery_id": d.delivery_id, "ad_id": d.ad_id, "ad_source": source,
                         "scope_id": d.scope_id, "eligible": scope.map(|s| s.eligible),
                         "region": scope.and_then(|s| s.region.clone()), "audience": scope.and_then(|s| s.audience.clone()),
                         "date": d.delivery_date, "spend_usd": round2(d.spend_usd), "impressions": d.impressions,
-                        "clicks": d.clicks, "outcomes": count, "outcome_report": report.map(|o| o.row.report_id.clone())}),
+                        "clicks": d.clicks, "outcomes": count, "outcome_report": report.map(|o| o.row.report_id.clone()),
+                        "matches_case_scope": matches_case_scope}),
                 )
             })
             .collect();

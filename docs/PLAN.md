@@ -77,16 +77,16 @@ flowchart LR
 
 ## Current focus
 
-- Done: #1, #2, #3 (Rust workspace, CI, Postgres service).
-- In progress: #13 media index (full gemma4 run, about 2 h for 88 assets and 694 frames).
-- Ready to start in parallel: #4 seed, #11 Laya client, #17 output crate.
+- All 25 tasks of `campaign-agent-architecture` and issues #44 and #47 are merged or in review.
+- Final run: 498 PASS, 2 WARN, 0 FAIL on the 500 scored cases; 37/37 PASS on the samples. The replay matches the live run byte for byte.
+- Next: the release PR `development` to `main`. After the session ends, the user builds `chat_transcript.zip` and uploads.
 
 ## Open questions
 
 | Question | Effect | Default |
 |---|---|---|
-| Writer model for the final run | Text quality and cost | Cloud model through the OpenAI-compatible endpoint |
 | Audio transcripts for videos | Few cases depend on speech | Not in version 1 |
+| case_572 and case_64 get the same ad | 2 WARNs | The comparison picks ad_131 for case_572 at a 0.65 share, below 0.85, so the verdicts stay |
 
 ## Learned
 
@@ -95,6 +95,10 @@ flowchart LR
 - 2026-12-13: Spec review found 12 gaps (contribution terms, two secondary checks, cohort bounds, crops). All are in the specs now.
 - 2026-12-13: gemma4:12b frames take about 12 s with thinking off and a short prompt (22 s with the long prompt). Frames must stay 100 ms before the end and use full-range YUV for ffmpeg MJPEG.
 - 2026-12-13: `sqlx` 0.9.1 accepts `libsqlite3-sys` below 0.41, so `rusqlite` stays at 0.43.
+- 2026-12-13: Local vision models were too slow. gpt-6-luna built the media index for 140,136 input and 51,940 output tokens.
+- 2026-12-13: With gpt-6-luna, absolute meets/fails checks failed every ad in 8 placement cases. One comparative question per requirement splits the twin pairs.
+- 2026-12-13: The Decisions API confidence field varies between phrasings. The share of the ad probability is the steadier measure for a comparison.
+- 2026-12-13: A full 500-case run costs about $0.32. Recordings make reruns free when the prompts do not change, so tune on the samples first.
 
 ## Done log
 
@@ -103,3 +107,6 @@ flowchart LR
 | 2026-12-13 | Dataset analysis, rule spike, OpenSpec change, issues #1 to #25 |
 | 2026-12-13 | Spec PR #26 merged after review |
 | 2026-12-13 | Rust workspace, CI, Postgres compose service, docs |
+| 2026-12-13 | Engine, spec, cascade, store, media index, agent, evaluator, usage report, adversarial review, README, packaging (#27 to #43) |
+| 2026-12-13 | OpenAI endpoints with the Decisions API and the luna media index (#45, #46) |
+| 2026-12-13 | Placement comparison, standout citations, date check; final run 498/2/0 (#47) |

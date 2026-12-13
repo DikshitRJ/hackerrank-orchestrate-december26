@@ -31,6 +31,14 @@ impl Allowed {
     /// Collects every number and ID in the fact pack text.
     pub fn from_text(pack: &str) -> Self {
         let mut a = Self::default();
+        // A fact dated 2026-01-22 may be written "Jan 22, 2026": allow its year, month and day.
+        for d in ISO.find_iter(pack) {
+            for part in d.as_str().split('-') {
+                if let Some(c) = canon(part) {
+                    a.numbers.insert(c);
+                }
+            }
+        }
         let no_dates = ISO.replace_all(pack, "");
         for m in NUM.find_iter(&no_dates) {
             if let Some(c) = canon(m.as_str()) {
@@ -84,6 +92,13 @@ impl Allowed {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accepts_the_parts_of_a_fact_date() {
+        let a = Allowed::from_text(r#"{"decision_deadline": "2026-01-22"}"#);
+        assert!(a.check("rationale", "Book by Jan 22, 2026.").is_empty());
+        assert!(!a.check("rationale", "Book by Jan 23.").is_empty());
+    }
 
     #[test]
     fn rejects_invented_numbers_and_ids() {

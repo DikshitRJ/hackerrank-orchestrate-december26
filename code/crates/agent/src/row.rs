@@ -12,6 +12,7 @@ use ca_output::{
     SecondaryMetric, Status as OutStatus,
 };
 use serde_json::Map;
+use serde_json::Value;
 
 fn scope(id: &str) -> Scope {
     Scope {
@@ -472,4 +473,74 @@ pub fn template_rationale(f: &CaseFacts) -> String {
         );
     }
     s.join(" ")
+}
+
+/// Cites the unfunded records a reader would ask about, so the plan shows why they lost.
+///
+/// A reference delivery is cited when its outcomes beat every fundable pair: the strongest
+/// overall and the strongest in each case region. Peer records count only when the request
+/// names the peer brand; then a peer delivery that ran in a case scope's region and audience
+/// is cited with its peer ad. Each detail states why it is not funded.
+///
+/// # Arguments
+/// * `f` - the case facts.
+///
+/// # Returns
+/// The references, in rank order, without duplicates.
+pub fn standout_refs(f: &CaseFacts) -> Vec<EvidenceRef> {
+    let best_pair = f.pairs.iter().filter_map(|p| p.outcomes).max().unwrap_or(0);
+    let regions: Vec<String> = f.pairs.iter().map(|p| f.region(&p.scope_id)).collect();
+    let mut out: Vec<EvidenceRef> = Vec::new();
+    let push = |out: &mut Vec<EvidenceRef>, id: &str, d: String| {
+        if !out.iter().any(|r| r.source_id == id) {
+            out.push(eref(id, d));
+        }
+    };
+    for v in f.other_deliveries() {
+        let id = v["delivery_id"].as_str().unwrap_or_default();
+        let ad = v["ad_id"].as_str().unwrap_or_default();
+        let region = v["region"].as_str().unwrap_or("another market");
+        let n = v["outcomes"].as_i64();
+        let peer = v["ad_source"] == "peer";
+        // A peer brand's results matter only when the request names that brand.
+        let named = f
+            .bundle
+            .ad(ad)
+            .and_then(|a| a.brand.as_deref())
+            .is_some_and(|b| !b.is_empty() && f.bundle.request.question.contains(b));
+        if peer && !named {
+            continue;
+        }
+        let why = if peer {
+            "it is a peer brand's ad from another flight and offer, so it is not a fair benchmark"
+        } else if v["eligible"] == Value::Bool(false) {
+            "its audience or placement is not eligible for this booking"
+        } else {
+            "it ran outside the scopes this request can book"
+        };
+        let strong = n.is_some_and(|n| n > best_pair)
+            && (v["outcome_rank_overall"] == 1
+                || (v["outcome_rank_in_region"] == 1 && regions.iter().any(|r| r == region)));
+        if strong {
+            push(
+                &mut out,
+                id,
+                format!(
+                    "{region} delivery of {ad}: {} qualifying outcomes on {} spend, more than any fundable pair, but {why}.",
+                    n.unwrap_or(0),
+                    usd(v["spend_usd"].as_f64().unwrap_or(0.0))
+                ),
+            );
+        } else if peer && v["matches_case_scope"] == Value::Bool(true) {
+            push(&mut out, ad, format!("Peer creative {ad}; {why}."));
+            push(
+                &mut out,
+                id,
+                format!(
+                    "Peer delivery of {ad} in {region}, the same region and audience as this case; {why}."
+                ),
+            );
+        }
+    }
+    out
 }

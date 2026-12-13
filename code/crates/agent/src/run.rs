@@ -70,7 +70,7 @@ pub async fn plan_case(ds: &Dataset, req: &Request, models: &Models) -> CaseResu
         comparisons: narrative.comparisons.clone(),
         evidence_refs: {
             let mut refs = row::evidence_refs(&facts);
-            for r in &narrative.extra_refs {
+            for r in row::standout_refs(&facts).iter().chain(&narrative.extra_refs) {
                 if !refs.iter().any(|x| x.source_id == r.source_id) {
                     refs.push(r.clone());
                 }
