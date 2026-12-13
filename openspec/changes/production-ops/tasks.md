@@ -14,4 +14,4 @@
 
 ## 3. Documentation
 
-- [ ] 3.1 [docs] docs/PRODUCTION.md, ADR 0005 and links (importance: 2) (depends: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6) <!-- gh:#70 -->
+- [x] 3.1 [docs] docs/PRODUCTION.md, ADR 0005 and links (importance: 2) (depends: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6) <!-- gh:#70 -->
