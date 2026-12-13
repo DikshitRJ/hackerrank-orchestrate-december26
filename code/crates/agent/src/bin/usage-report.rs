@@ -262,6 +262,36 @@ async fn main() -> Result<()> {
         writeln!(s)?;
         table(&mut s, &mrows, &mt)?;
         writeln!(s)?;
+        writeln!(s, "## Total cost of the submission")?;
+        writeln!(s)?;
+        writeln!(
+            s,
+            "The submitted `output.csv` needs the agent run and the media index it reads, so both count."
+        )?;
+        writeln!(s)?;
+        writeln!(
+            s,
+            "| Part | Calls | Input tokens | Output tokens | Est. cost (USD) | Per request (USD) |"
+        )?;
+        writeln!(s, "| --- | ---: | ---: | ---: | ---: | ---: |")?;
+        let mut all = total;
+        all.merge(&mt);
+        for (label, t) in [
+            ("Agent run", &total),
+            ("Media index build (one time)", &mt),
+            ("**Total**", &all),
+        ] {
+            writeln!(
+                s,
+                "| {label} | {} | {} | {} | {:.4} | {:.6} |",
+                t.calls,
+                t.input,
+                t.output,
+                t.cost,
+                t.cost / n
+            )?;
+        }
+        writeln!(s)?;
     }
     writeln!(s, "## Notes")?;
     writeln!(s)?;
