@@ -36,8 +36,11 @@ pgdata/
 *.dump
 *.sql.gz
 
-# Media indexing scratch (extracted frames; the media index JSON itself is tracked)
+# Media indexing scratch (the media index SQLite file itself is tracked)
 code/media_index/frames/
+code/media_index/*.sqlite-journal
+code/media_index/*.sqlite-wal
+code/media_index/*.sqlite-shm
 *.tmp.mp4
 
 # Python helper scripts

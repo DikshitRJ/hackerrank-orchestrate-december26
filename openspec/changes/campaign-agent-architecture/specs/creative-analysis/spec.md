@@ -5,7 +5,11 @@ Ground creative decisions, completed A/B findings and proposed tests in the actu
 ## ADDED Requirements
 
 ### Requirement: Index every media asset once
-The media indexer SHALL describe every image and video in `dataset/media` with local gemma4: visible objects, colours, on-screen text, people and setting, plus timed descriptions for videos at each segment boundary and every second. Results SHALL be cached by file hash and shipped with the code.
+The media indexer SHALL describe every image and video in `dataset/media` with local gemma4: objects, colours, on-screen text with its position, people and setting, plus video frames at every second and segment boundary. It SHALL store them in the SQLite file `code/media_index/media_index.sqlite`, keyed by media path and file hash, and shipped with the code.
+
+#### Scenario: Unchanged asset is skipped
+- **WHEN** the indexer runs again and an asset's hash, model and prompt version are unchanged
+- **THEN** it makes no model call for that asset
 
 #### Scenario: Cached media
 - **WHEN** the agent runs after indexing

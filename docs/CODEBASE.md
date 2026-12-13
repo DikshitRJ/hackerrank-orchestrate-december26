@@ -21,7 +21,7 @@
 | `code/crates/<name>/` | One crate per concern (table below) |
 | `code/docker/` | Dockerfile, Postgres init script |
 | `code/evaluation/` | Generated `evaluation.md` and `usage_report.md` |
-| `code/media_index/` | Cached media facts (from task #13) |
+| `code/media_index/` | `media_index.sqlite`: gemma4 facts per image and video frame, committed |
 | `code/traces/` | Per-case traces of a run (ignored by git, shipped in `code.zip`) |
 | `docs/` | This documentation |
 | `openspec/` | Specs and changes |
@@ -33,8 +33,8 @@
 |---|---|---|
 | `ca-core` | Config, errors, `round2`, tracing setup | |
 | `ca-data` | Dataset sources, loaders, `CaseBundle` | `seed` |
-| `ca-media` | `MediaFacts`, index cache, creative checks | `build-media-index` |
-| `ca-decide` | systemone client, cache hook, calibration | `calibrate-decide` |
+| `ca-media` | Media scan, frame plan, vision client, SQLite index, creative checks | `build-media-index` |
+| `ca-decide` | systemone and OpenAI Decisions client, cache hook, calibration | `calibrate-decide` |
 | `ca-spec` | `CaseSpec`, rule parsers, unconsumed-fact check | |
 | `ca-engine` | Evidence, solver modes, analyses | |
 | `ca-store` | `run`, `eval`, `cache` schemas, replay | |
@@ -48,6 +48,7 @@
 flowchart LR
     agent --> engine & decide & media & store & output
     engine --> spec & data
+    media --> data
     eval --> output & store
     data --> store
     data & media & decide & spec & store & output --> core
@@ -96,9 +97,11 @@ Run them from the repository root, so the default paths (`dataset/`, `output.csv
 - `code/crates/decide/src/bin/calibrate-decide.rs`, `tests/client.rs`, `calibration/`
 - `code/crates/output/src/lib.rs`, `tests/contract_header.rs`
 - `code/crates/agent/src/{lib,llm}.rs`, `src/bin/campaign-agent.rs`
-- `code/crates/media/src/bin/build-media-index.rs`, `code/crates/eval/src/bin/evaluate.rs`
+- `code/crates/media/src/{scan,plan,ffmpeg,vision,store,build}.rs`, `src/bin/build-media-index.rs`, `tests/index.rs`
+- `code/media_index/media_index.sqlite`: the generated media index
+- `code/crates/eval/src/bin/evaluate.rs`
 - `code/crates/store/src/{lib,log,cache}.rs`, `migrations/`, `tests/store.rs`: run log and replay cache
-- `code/crates/{spec,engine}/src/lib.rs`: crate roots, filled by later tasks
+- `code/crates/{spec,engine}/src/lib.rs`: crate roots
 - `code/docker/Dockerfile`, `code/docker/postgres/initdb/01-schemas-and-roles.sh`
 - `docker-compose.yml`, `.env.example`, `.github/workflows/ci.yml`
 <!-- AUTO-STRUCTURE:end -->

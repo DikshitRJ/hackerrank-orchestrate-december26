@@ -114,8 +114,32 @@ flowchart LR
 
 ## Media
 
-- Index every image and video once with local gemma4: description, colours, on-screen text, frames at segment bounds and every second.
-- Cache by file hash. The agent run sends no media to a model.
+- Index every image and video once with local gemma4 (thinking off): description, colours, on-screen text with position, UI elements.
+- Video frames: every second plus every segment boundary (694 frames for 28 videos).
+- Output: `code/media_index/media_index.sqlite`, committed. The seeder copies it into Postgres like every source table.
+- Rows carry file hash, model and prompt version. Unchanged assets are skipped. The agent run sends no media to a model.
+
+```mermaid
+erDiagram
+    ads ||--o| media_assets : "media_path"
+    media_assets ||--o{ media_frames : "media_path"
+    media_assets {
+        text media_path PK
+        text kind "image or video"
+        text sha256
+        int duration_ms
+        text summary
+        text facts_json
+    }
+    media_frames {
+        text media_path PK
+        int t_ms PK
+        text reasons "step, segment_start, segment_end"
+        text summary
+        text on_screen_text_json
+        text facts_json
+    }
+```
 - Creative rules become targeted yes/no questions on the right frames, 3 samples, majority vote.
 
 ## Reproducibility

@@ -78,7 +78,8 @@ flowchart LR
 ## Current focus
 
 - Done: #1, #2, #3 (Rust workspace, CI, Postgres service).
-- Ready to start in parallel: #4 seed, #11 Laya client, #13 media index, #17 output crate.
+- In progress: #13 media index (full gemma4 run, about 2 h for 88 assets and 694 frames).
+- Ready to start in parallel: #4 seed, #11 Laya client, #17 output crate.
 
 ## Open questions
 
@@ -92,6 +93,7 @@ flowchart LR
 - 2026-12-13: The greedy rule matches 37/37 sample plans and 270/270 metric rows. Rounding is half-even on the exact value.
 - 2026-12-13: Latest-wins report choice is right on 82 of 84 multi-report deliveries. case_164 and case_323 need signed-report precedence.
 - 2026-12-13: Spec review found 12 gaps (contribution terms, two secondary checks, cohort bounds, crops). All are in the specs now.
+- 2026-12-13: gemma4:12b frames take about 12 s with thinking off and a short prompt (22 s with the long prompt). Frames must stay 100 ms before the end and use full-range YUV for ffmpeg MJPEG.
 - 2026-12-13: `sqlx` 0.9.1 accepts `libsqlite3-sys` below 0.41, so `rusqlite` stays at 0.43.
 
 ## Done log

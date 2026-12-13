@@ -9,7 +9,7 @@
 
 ## 2. Data store
 
-- [x] 2.1 [feat] Implement the `seed` binary that copies every SQLite table, both request CSVs, `sample_output.csv`, the briefs and a media manifest into schema `dataset` with source checksums; verify an integration test compares every row count and a second run changes nothing (importance: 4) (depends: 1.3) <!-- gh:#4 -->
+- [x] 2.1 [feat] Implement the `seed` binary that copies every SQLite table, both request CSVs, `sample_output.csv`, the briefs and the `media_index.sqlite` tables into schema `dataset` with source checksums; verify an integration test compares every row count and a second run changes nothing (importance: 4) (depends: 1.3) <!-- gh:#4 -->
 - [x] 2.2 [feat] Implement the `data` crate loaders for Postgres and SQLite and the `CaseBundle` with cutoff visibility flags; verify tests show case_01 bundle completeness and identical bundles from both sources (importance: 4) (depends: 2.1) <!-- gh:#5 -->
 
 ## 3. Engine
@@ -27,7 +27,7 @@
 
 ## 5. Media
 
-- [ ] 5.1 [feat] Implement `build-media-index` with ffmpeg frames at segment boundaries and every second and gemma4 descriptions with on-screen text, cached by file hash; verify all 88 assets have facts and a rerun makes no model calls (importance: 4) (depends: 1.1) <!-- gh:#13 -->
+- [x] 5.1 [feat] Implement `build-media-index` with ffmpeg frames at segment boundaries and every second and gemma4 descriptions with on-screen text, stored in `code/media_index/media_index.sqlite` keyed by path and hash; verify all 88 assets have facts and a rerun makes no model calls (importance: 4) (depends: 1.1) <!-- gh:#13 -->
 - [x] 5.2 [feat] Implement creative requirement checks on the media as served (signed crops included), language checks, targeted questions, multiple frames and majority vote; verify case_78 excludes the black shoe ad, case_236 excludes the text-only ad and case_638/639 differ on the crop (importance: 4) (depends: 4.1, 5.1) <!-- gh:#14 -->
 
 ## 6. Observability

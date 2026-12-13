@@ -5,7 +5,7 @@ Seed one Postgres database from the kickoff dataset and give the agent an in-mem
 ## ADDED Requirements
 
 ### Requirement: Seed every dataset table
-The seeder SHALL copy every table of every `dataset/*.sqlite` file into the Postgres schema `dataset`, keeping table names, column names, values and NULLs. It SHALL also load both request CSV files, `sample_output.csv`, the campaign briefs and a media file manifest.
+The seeder SHALL copy every table of every `dataset/*.sqlite` file into the Postgres schema `dataset`, keeping table names, column names, values and NULLs. It SHALL also load both request CSV files, `sample_output.csv`, the campaign briefs and the tables of `code/media_index/media_index.sqlite`.
 
 #### Scenario: Row counts match the source
 - **WHEN** the seeder finishes on a fresh database

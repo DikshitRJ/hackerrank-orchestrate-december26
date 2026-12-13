@@ -66,7 +66,8 @@ fn writes_a_diff_report_for_two_cases_per_template() {
         .env("LLM_MODEL", "recorded")
         .env("OPENAI_BASE_URL", &endpoint.base_url)
         .env("DATASET_DIR", "dataset")
-        .env_remove("LLM_PARAMS_JSON")
+        // Set explicitly: a local .env must not change the request key.
+        .env("LLM_PARAMS_JSON", adversarial::params().to_string())
         .args(["--replay", "--cache"])
         .arg(cache.path())
         .arg("--output")

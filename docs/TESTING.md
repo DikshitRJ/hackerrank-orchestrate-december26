@@ -47,7 +47,9 @@ Spec deltas: `openspec/changes/campaign-agent-architecture/specs/`.
 | evidence-resolution | Other scenarios | tasks #6 and #8 |
 | request-constraints | Unfamiliar limit wording, Low Laya confidence (client, batching and threshold only) | `ca-decide/tests/client.rs` |
 | request-constraints | All scenarios end to end | tasks #10 and #12 |
-| creative-analysis | All scenarios | tasks #9 and #14 |
+| creative-analysis | Unchanged asset is skipped | `ca-media/tests/index.rs` `indexes_then_skips_unchanged_assets` |
+| creative-analysis | Index every media asset once (scan, frame plan) | `ca-media/tests/index.rs`, `ca-media/src/plan.rs` |
+| creative-analysis | Other scenarios | tasks #9 and #14 |
 | run-observability | Decision trace for a case | `ca-store/tests/store.rs` `logs_a_case_and_reads_it_back` |
 | run-observability | Reproduce the submission (cache) | `ca-store/tests/store.rs` `replay_returns_recorded_bytes_and_fails_on_a_miss` |
 | run-observability | Export traces and usage | task #16 |

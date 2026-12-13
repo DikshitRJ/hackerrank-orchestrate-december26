@@ -10,9 +10,9 @@ flowchart LR
     SEED --> PG[("Postgres: dataset, run, eval, cache")]
     MEDIA["dataset/media"] --> MI["build-media-index"]
     MI --> VIS["Vision model: gemma4"]
-    MI --> IDX[("code/media_index/")]
+    MI --> IDX[("code/media_index/media_index.sqlite")]
+    IDX --> SEED
     PG --> AG["campaign-agent"]
-    IDX --> AG
     AG --> LAYA["Decision model: Laya /v1/systemone"]
     AG --> LLM["LLM: OpenAI-compatible /v1/chat/completions"]
     AG --> OUT[("output.csv")]
@@ -28,7 +28,7 @@ flowchart LR
 flowchart TD
     core["ca-core: config, errors, round2"]
     data["ca-data: loaders, CaseBundle, seed"]
-    media["ca-media: MediaFacts, build-media-index"]
+    media["ca-media: SQLite media index, build-media-index"]
     decide["ca-decide: systemone client"]
     spec["ca-spec: CaseSpec, rule parsers"]
     engine["ca-engine: evidence, solver, analyses"]
@@ -47,6 +47,7 @@ flowchart TD
     agent --> engine
     agent --> decide
     agent --> media
+    media --> data
     agent --> store
     agent --> output
     eval --> output
@@ -91,7 +92,7 @@ Stages S0 to S5 (load, parse, evidence, creative checks, solve, analyses) are pu
 
 ## Data model
 
-Dataset schema (seeded, read-only to the agent):
+Dataset schema (seeded from `dataset/*.sqlite` and `code/media_index/media_index.sqlite`, read-only to the agent):
 
 ```mermaid
 erDiagram
@@ -104,6 +105,8 @@ erDiagram
     delivery_report ||--o{ video_segment_metrics : "delivery_id"
     case_scopes ||--o{ ad_limits : "scope_id"
     ads ||--o{ ad_limits : "ad_id"
+    ads ||--o| media_assets : "media_path"
+    media_assets ||--o{ media_frames : "media_path"
     marketing_requests {
         text case_id PK
         text as_of
@@ -159,6 +162,16 @@ erDiagram
         text arm_id
         text changed_element
         text held_fixed
+    }
+    media_assets {
+        text media_path PK
+        text sha256
+        text facts_json "from gemma4"
+    }
+    media_frames {
+        text media_path PK
+        int t_ms PK
+        text on_screen_text_json
     }
     video_segment_metrics {
         text segment_report_id PK
