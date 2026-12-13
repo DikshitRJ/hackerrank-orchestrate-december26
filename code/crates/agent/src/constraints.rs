@@ -312,6 +312,9 @@ pub async fn resolve(
             Err(e) => log.rejected.push(e.to_string()),
         }
     }
+    if let Some(client) = laya {
+        closest_ad(f, spec, client, &open, &mut verdicts, &mut calls, &mut log).await;
+    }
     for ((ad, ri), (meets, tier, why)) in verdicts {
         let r = &spec.requirements[ri];
         log.decisions.push(format!(
@@ -337,4 +340,158 @@ pub async fn resolve(
         }
     }
     (calls, log)
+}
+
+/// Settles each requirement so that only ads shown to meet it stay fundable.
+///
+/// The request asks which existing ad passes the placement review. When one ad meets the
+/// requirement, every ad left unresolved fails it, because the review approves only shown
+/// matches. When no ad meets it, one comparative choice question names each ad and a "none"
+/// option. An ad that tops "none" and holds the threshold share of the ad probability meets
+/// the requirement, and the unresolved ads fail it. With fewer than two candidates nothing
+/// changes. The verdict loop in `resolve` logs every verdict this adds.
+///
+/// # Arguments
+/// * `f` - the case facts, for the ad descriptions.
+/// * `spec` - the case spec, for the requirement texts.
+/// * `client` - the decision client.
+/// * `open` - the (ad, requirement) checks of the case.
+/// * `verdicts` - the verdicts so far; this adds the winner and the unresolved fails.
+/// * `calls` - receives the model call.
+/// * `log` - receives a comparison that settles nothing, or the error.
+async fn closest_ad(
+    f: &CaseFacts,
+    spec: &CaseSpec,
+    client: &DecisionClient<FileDecisionCache>,
+    open: &[(String, usize)],
+    verdicts: &mut BTreeMap<(String, usize), (bool, String, String)>,
+    calls: &mut Vec<ModelCall>,
+    log: &mut CascadeLog,
+) {
+    for (ri, r) in spec.requirements.iter().enumerate() {
+        let ads: Vec<&String> = open
+            .iter()
+            .filter(|(_, i)| *i == ri)
+            .map(|(a, _)| a)
+            .collect::<std::collections::BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        if ads.len() < 2 {
+            continue;
+        }
+        let fail_unresolved = |v: &mut BTreeMap<(String, usize), (bool, String, String)>| {
+            for a in &ads {
+                v.entry(((*a).clone(), ri)).or_insert((
+                    false,
+                    "rule".into(),
+                    "not shown to meet it while another ad does".into(),
+                ));
+            }
+        };
+        if ads
+            .iter()
+            .any(|a| verdicts.get(&((*a).clone(), ri)).is_some_and(|v| v.0))
+        {
+            fail_unresolved(verdicts);
+            continue;
+        }
+        let mut criteria: BTreeMap<String, String> =
+            ads.iter().map(|a| ((*a).clone(), ad_text(f, a))).collect();
+        criteria.insert(
+            "none".into(),
+            "No ad carries the required wording or theme at all.".into(),
+        );
+        let mut qs = BTreeMap::new();
+        qs.insert(
+            "closest".to_owned(),
+            Question::Choice {
+                instructions: "Which ad's copy and creative match the placement requirement best?".into(),
+                criteria,
+            },
+        );
+        let state = format!("Requirement: {}", r.text);
+        match client.decide(&state, &qs).await {
+            Ok(resp) => {
+                calls.push(ModelCall {
+                    provider: client.provider().into(),
+                    model: client.model().into(),
+                    purpose: "requirement_compare".into(),
+                    request_hash: String::new(),
+                    input_tokens: resp.usage.as_ref().map_or(0, |u| u.input_tokens),
+                    output_tokens: 0,
+                    cached: false,
+                    ms: 0,
+                });
+                // The winner must top "none" and hold the threshold share of the probability
+                // given to ads: a clear pick among them, even when "none" takes some weight.
+                if let Some(Answer::Choice {
+                    choice,
+                    probabilities,
+                    ..
+                }) = resp.answers.get("closest")
+                {
+                    let share = winner_share(choice, probabilities, &ads);
+                    if let Some(share) = share.filter(|v| *v >= THRESHOLD) {
+                        verdicts.insert(
+                            (choice.clone(), ri),
+                            (
+                                true,
+                                "decision_model".into(),
+                                format!("closest match of {} ads, share {share:.2}", ads.len()),
+                            ),
+                        );
+                        fail_unresolved(verdicts);
+                    } else {
+                        log.decisions.push(format!(
+                            "decision_model: closest to requirement [{ri}] is {choice} (share {:.2}); verdicts kept",
+                            share.unwrap_or(0.0)
+                        ));
+                    }
+                }
+            }
+            Err(e) => log.rejected.push(format!("decision model: {e}")),
+        }
+    }
+}
+/// The share of the ad probability that the chosen ad holds, or `None` when "none" won.
+///
+/// # Arguments
+/// * `choice` - the chosen option.
+/// * `probabilities` - probability per option, "none" included.
+/// * `ads` - the candidate ads.
+///
+/// # Returns
+/// The chosen ad's probability divided by the summed probability of all candidate ads.
+fn winner_share(choice: &str, probabilities: &BTreeMap<String, f64>, ads: &[&String]) -> Option<f64> {
+    if choice == "none" {
+        return None;
+    }
+    let mass: f64 = ads.iter().filter_map(|a| probabilities.get(*a)).sum();
+    Some(probabilities.get(choice).copied().unwrap_or(0.0) / mass.max(f64::EPSILON))
+}
+
+#[cfg(test)]
+mod closest_tests {
+    use super::winner_share;
+    use std::collections::BTreeMap;
+
+    fn probs(p: &[(&str, f64)]) -> BTreeMap<String, f64> {
+        p.iter().map(|(k, v)| ((*k).to_owned(), *v)).collect()
+    }
+
+    #[test]
+    fn a_clear_ad_wins_even_when_none_takes_weight() {
+        let (a, b) = ("ad_71".to_owned(), "ad_72".to_owned());
+        let p = probs(&[("ad_71", 0.68), ("ad_72", 0.02), ("none", 0.30)]);
+        let share = winner_share("ad_71", &p, &[&a, &b]).unwrap_or(0.0);
+        assert!(share >= super::THRESHOLD, "{share}");
+    }
+
+    #[test]
+    fn a_close_call_and_none_settle_nothing() {
+        let (a, b) = ("ad_131".to_owned(), "ad_132".to_owned());
+        let p = probs(&[("ad_131", 0.57), ("ad_132", 0.31), ("none", 0.12)]);
+        assert!(winner_share("ad_131", &p, &[&a, &b]).unwrap_or(1.0) < super::THRESHOLD);
+        assert_eq!(winner_share("none", &p, &[&a, &b]), None);
+    }
 }
