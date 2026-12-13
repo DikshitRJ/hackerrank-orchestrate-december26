@@ -39,18 +39,28 @@ struct Cols<'a> {
 }
 
 impl Cols<'_> {
+    /// The column's value, or `None` when it is null or absent.
     fn opt(&self, c: &str) -> Option<String> {
         self.row.get(c).cloned().flatten()
     }
+    /// The column's value.
+    ///
+    /// # Errors
+    /// `RowError::Missing` when it is null or absent.
     fn req(&self, c: &str) -> Result<String, RowError> {
         self.opt(c).ok_or_else(|| RowError::Missing {
             table: self.table,
             column: c.to_owned(),
         })
     }
+    /// The column's value, or `None` when it is null, absent or blank.
     fn opt_nonempty(&self, c: &str) -> Option<String> {
         self.opt(c).filter(|v| !v.trim().is_empty())
     }
+    /// Parses a column value.
+    ///
+    /// # Errors
+    /// `RowError::Bad` when the value does not parse.
     fn parse<T: std::str::FromStr>(&self, c: &str, v: &str) -> Result<T, RowError> {
         v.trim().parse().map_err(|_| RowError::Bad {
             table: self.table,
@@ -58,19 +68,35 @@ impl Cols<'_> {
             value: v.to_owned(),
         })
     }
+    /// The column as a number, or `None` when blank.
+    ///
+    /// # Errors
+    /// When the value is not a number.
     fn f64_opt(&self, c: &str) -> Result<Option<f64>, RowError> {
         self.opt_nonempty(c).map(|v| self.parse(c, &v)).transpose()
     }
+    /// The column as a number.
+    ///
+    /// # Errors
+    /// When it is blank or not a number.
     fn f64_req(&self, c: &str) -> Result<f64, RowError> {
         self.f64_opt(c)?.ok_or_else(|| RowError::Missing {
             table: self.table,
             column: c.to_owned(),
         })
     }
+    /// The column as a whole number, or `None` when blank.
+    ///
+    /// # Errors
+    /// When the value is not a number.
     fn i64_opt(&self, c: &str) -> Result<Option<i64>, RowError> {
         // Postgres may give "12" or "12.0" for a whole number stored as REAL.
         self.f64_opt(c).map(|v| v.map(|f| f as i64))
     }
+    /// The column as a flag: "1", "1.0", "true" or "t" is true, and anything else is false.
+    ///
+    /// # Errors
+    /// Never in practice; the `Result` keeps the accessors uniform.
     fn bool(&self, c: &str) -> Result<bool, RowError> {
         Ok(matches!(
             self.opt(c).as_deref().map(str::trim),

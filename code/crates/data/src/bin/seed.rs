@@ -22,6 +22,10 @@ struct Args {
     media_index: PathBuf,
 }
 
+/// Seeds the Postgres `dataset` schema from the SQLite files and the media index.
+///
+/// # Errors
+/// When `DATABASE_URL` is missing, a source cannot be read, or a copy fails.
 #[tokio::main]
 async fn main() -> Result<()> {
     ca_core::init_tracing();

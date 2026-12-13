@@ -71,6 +71,7 @@ pub enum ReadError {
     Csv(#[from] csv::Error),
 }
 
+/// Picks a column type from its non-null values; a `*_json` column whose values all parse becomes JSON.
 fn infer(name: &str, values: &[&SqlValue]) -> ColType {
     let non_null: Vec<&&SqlValue> = values.iter().filter(|v| !matches!(v, SqlValue::Null)).collect();
     if non_null.iter().all(|v| matches!(v, SqlValue::Integer(_))) && !non_null.is_empty() {
@@ -93,6 +94,7 @@ fn infer(name: &str, values: &[&SqlValue]) -> ColType {
     ColType::Text
 }
 
+/// Converts one SQLite value to a cell of the column's type.
 fn convert(ty: ColType, v: &SqlValue) -> Cell {
     let text = || match v {
         SqlValue::Null => None,

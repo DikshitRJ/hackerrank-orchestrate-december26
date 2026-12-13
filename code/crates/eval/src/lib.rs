@@ -142,6 +142,8 @@ pub struct Verdict {
     pub decision: Vec<String>,
     /// Findings that do not fail the plan.
     pub warnings: Vec<String>,
+    /// What each passing group confirmed, keyed by group name, for the report.
+    pub confirmed: BTreeMap<&'static str, String>,
 }
 
 impl Verdict {
@@ -174,7 +176,10 @@ impl Verdict {
                 format!(
                     "{group}: {}",
                     if findings.is_empty() {
-                        "ok".into()
+                        self.confirmed
+                            .get(group)
+                            .cloned()
+                            .unwrap_or_else(|| if *group == "Warnings" { "none" } else { "ok" }.into())
                     } else {
                         findings.join("; ")
                     }
@@ -183,6 +188,11 @@ impl Verdict {
             .collect::<Vec<_>>()
             .join(" / ")
     }
+}
+
+/// Writes a count with its noun, adding "s" for any count but one.
+fn count(n: usize, noun: &str) -> String {
+    format!("{n} {noun}{}", if n == 1 { "" } else { "s" })
 }
 
 /// Returns whether two monetary or metric values are within one cent.
@@ -215,6 +225,24 @@ pub fn budget(request: &Request, plan: &OutputRow, verdict: &mut Verdict) {
             "budget does not reconcile to {:.2} USD",
             request.budget_usd
         ));
+    } else {
+        verdict.confirmed.insert(
+            "Decision",
+            if plan.allocations.is_empty() {
+                format!(
+                    "no allocation; the full {:.2} USD budget is unallocated",
+                    request.budget_usd
+                )
+            } else {
+                format!(
+                    "{:.2} USD funded in {}, and with {:.2} USD unallocated the plan reconciles to the {:.2} USD budget",
+                    allocated,
+                    count(plan.allocations.len(), "allocation"),
+                    plan.unallocated_budget_usd,
+                    request.budget_usd
+                )
+            },
+        );
     }
 }
 
@@ -765,6 +793,43 @@ pub async fn review(
     check_funding(pool, request, plan, verdict).await?;
     check_metrics(pool, request, plan, verdict).await?;
     check_comparisons(pool, request, plan, verdict).await?;
+    let cited = plan
+        .evidence_refs
+        .iter()
+        .filter(|c| c.source_id != request.case_id && c.source_id != request.campaign_id)
+        .count();
+    verdict.confirmed.insert(
+        "Evidence",
+        format!(
+            "{} exist, belong to the campaign and are dated on or before {}; every funded ad is in the campaign",
+            count(cited, "cited record"),
+            request.as_of
+        ),
+    );
+    verdict.confirmed.insert(
+        "Reasoning",
+        format!(
+            "{} recomputed from the dataset by SQL; {}",
+            count(plan.decision_metrics.len(), "metric row"),
+            if plan.comparisons.is_empty() {
+                "no comparison in the plan".to_owned()
+            } else {
+                format!(
+                    "{} checked (analyzed arms against the recorded tests, a proposed test budget against the funds left)",
+                    count(plan.comparisons.len(), "comparison")
+                )
+            }
+        ),
+    );
+    let pairs = allocations(plan).len();
+    if pairs > 0
+        && let Some(budget) = verdict.confirmed.get_mut("Decision")
+    {
+        budget.push_str(&format!(
+            "; {} in eligible case scopes, within scope and ad caps, and with qualifying metrics",
+            count(pairs, "funded pair")
+        ));
+    }
     Ok(())
 }
 
@@ -781,7 +846,7 @@ pub fn report(verdicts: &BTreeMap<String, Verdict>) -> String {
     report.push('\n');
     for (case, verdict) in verdicts {
         report.push_str(&format!(
-            "- {case} **{}** — {}\n",
+            "- {case} **{}**: {}\n",
             verdict.status(),
             verdict.reason().replace(['\r', '\n'], " ")
         ));

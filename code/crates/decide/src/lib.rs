@@ -2,7 +2,7 @@
 //!
 //! Laya answers `choice`, `score` and `noul` (yes or no) questions about a text `state`,
 //! up to 64 questions per call. [`DecisionClient`] batches, caches and retries the calls;
-//! [`calibrate`] measures which confidence the cascade can trust.
+//! [`calibrate`](fn@calibrate) measures which confidence the cascade can trust.
 //!
 //! Imports: `serde` (wire types); the client modules use `reqwest`, `tokio` and `sha2`.
 //!
@@ -13,7 +13,7 @@
 //! - [`Response`], [`Answer`]: the parsed reply.
 //! - [`DecisionClient`]: the async client.
 //! - [`DecisionCache`], [`NoCache`], [`MemoryCache`], [`cache_key`]: the cache hook.
-//! - [`Item`], [`Report`], [`calibrate`], [`recommend_threshold`]: calibration.
+//! - [`Item`], [`Report`], [`calibrate`](fn@calibrate), [`recommend_threshold`]: calibration.
 
 mod cache;
 mod calibrate;

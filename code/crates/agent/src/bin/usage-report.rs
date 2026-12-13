@@ -56,6 +56,7 @@ struct Tally {
 }
 
 impl Tally {
+    /// Adds one model call and its estimated cost to the tally.
     fn add(&mut self, input: u64, output: u64, cached: bool, price: Price) {
         self.calls += 1;
         self.cached += u64::from(cached);
@@ -63,6 +64,7 @@ impl Tally {
         self.output += output;
         self.cost += input as f64 / 1e6 * price.input_per_mtok + output as f64 / 1e6 * price.output_per_mtok;
     }
+    /// Adds another tally into this one.
     fn merge(&mut self, o: &Tally) {
         self.calls += o.calls;
         self.cached += o.cached;
@@ -72,6 +74,10 @@ impl Tally {
     }
 }
 
+/// Sums the media index's description calls by provider and model.
+///
+/// # Errors
+/// When the media index cannot be opened or read.
 fn media_tallies(
     path: &std::path::Path,
     prices: &BTreeMap<String, Price>,
@@ -103,6 +109,7 @@ fn media_tallies(
     Ok(out)
 }
 
+/// Writes a Markdown usage table with one row per provider and model, plus a total row.
 fn table(s: &mut String, rows: &BTreeMap<(String, String), Tally>, total: &Tally) -> std::fmt::Result {
     writeln!(
         s,
@@ -133,6 +140,12 @@ fn table(s: &mut String, rows: &BTreeMap<(String, String), Tally>, total: &Tally
     )
 }
 
+/// Compares the run's totals with the `run` schema rows when `DATABASE_URL` is set.
+///
+/// Returns `None` without a database, otherwise a one-line verdict.
+///
+/// # Errors
+/// When the query fails.
 async fn sql_check(run_id: i64, total: &Tally) -> Result<Option<String>> {
     let Ok(url) = std::env::var("DATABASE_URL") else {
         return Ok(None);
@@ -163,6 +176,10 @@ async fn sql_check(run_id: i64, total: &Tally) -> Result<Option<String>> {
     )))
 }
 
+/// Reads usage.json and the media index, and writes evaluation/usage_report.md.
+///
+/// # Errors
+/// When an input cannot be read or the report cannot be written.
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = Args::parse();
@@ -231,7 +248,7 @@ async fn main() -> Result<()> {
         let mut mt = Tally::default();
         let mrows: BTreeMap<(String, String), Tally> = media
             .iter()
-            .map(|(m, t)| (("ollama".to_owned(), m.clone()), *t))
+            .map(|(m, t)| (("openai-compatible".to_owned(), m.clone()), *t))
             .collect();
         for t in mrows.values() {
             mt.merge(t);
@@ -269,7 +286,16 @@ async fn main() -> Result<()> {
         s,
         "- Calls served from the response cache are counted with the tokens of the recorded call; they cost nothing again."
     )?;
-    writeln!(s, "- The decision model (systemone) reports input tokens only.")?;
+    if total.calls > 0 && total.cached == total.calls {
+        writeln!(
+            s,
+            "- Every call of this run came from the recordings of earlier live runs, so it made no new paid call. The tokens and costs above are those of the recorded calls: what the same run costs from an empty cache."
+        )?;
+    }
+    writeln!(
+        s,
+        "- The decision model (OpenAI Decisions API or Laya) reports input tokens only, so its output tokens are 0."
+    )?;
     if let Some(run) = usage.run_id
         && let Some(line) = sql_check(run, &total).await?
     {

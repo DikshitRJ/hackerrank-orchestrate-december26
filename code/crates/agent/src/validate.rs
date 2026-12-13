@@ -22,6 +22,7 @@ pub struct Allowed {
     ids: BTreeSet<String>,
 }
 
+/// Normalizes a number to two decimals without thousands separators, so "1,234.5" and "1234.50" compare equal.
 fn canon(s: &str) -> Option<String> {
     let v: f64 = s.replace(',', "").parse().ok()?;
     Some(format!("{:.2}", v))

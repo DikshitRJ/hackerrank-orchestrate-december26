@@ -88,6 +88,17 @@ fn url_host(url: &str) -> &str {
     host_port.split(':').next().unwrap_or(host_port)
 }
 
+/// Wraps a variable lookup so that `CAMPAIGN_MODE` reads `replay` when `replay` is set.
+fn forcing_replay(lookup: impl Fn(&str) -> Option<String>, replay: bool) -> impl Fn(&str) -> Option<String> {
+    move |name| {
+        if replay && name == "CAMPAIGN_MODE" {
+            Some("replay".to_owned())
+        } else {
+            lookup(name)
+        }
+    }
+}
+
 /// Tells whether an endpoint URL points at this machine or a compose service.
 ///
 /// # Arguments
@@ -122,6 +133,21 @@ impl Config {
     pub fn from_env() -> Result<Self> {
         let _ = dotenvy::dotenv();
         Self::from_source(|name| std::env::var(name).ok())
+    }
+
+    /// Reads the configuration like [`Config::from_env`], with replay mode forced on when asked.
+    ///
+    /// A `--replay` flag must count before the key check: a replay makes no call, so it needs no key
+    /// even when `.env` says `CAMPAIGN_MODE=live` and names a cloud endpoint.
+    ///
+    /// # Arguments
+    /// * `replay` - force replay mode.
+    ///
+    /// # Errors
+    /// See [`Config::from_source`].
+    pub fn from_env_replay(replay: bool) -> Result<Self> {
+        let _ = dotenvy::dotenv();
+        Self::from_source(forcing_replay(|name| std::env::var(name).ok(), replay))
     }
 
     /// Builds the configuration from a variable lookup.
@@ -212,6 +238,19 @@ mod tests {
         assert!(matches!(err, Some(Error::MissingEnv("OPENAI_API_KEY"))));
         let err = config(&[("DECISION_BASE_URL", "https://laya.example.com/v1")]).err();
         assert!(matches!(err, Some(Error::MissingEnv("DECISION_API_KEY"))));
+    }
+
+    #[test]
+    fn a_replay_flag_overrides_live_mode_before_the_key_check() -> Result<()> {
+        let env = |name: &str| match name {
+            "CAMPAIGN_MODE" => Some("live".to_owned()),
+            "OPENAI_BASE_URL" | "DECISION_BASE_URL" => Some("https://api.openai.com/v1".to_owned()),
+            _ => None,
+        };
+        assert!(Config::from_source(forcing_replay(env, false)).is_err());
+        let c = Config::from_source(forcing_replay(env, true))?;
+        assert_eq!(c.mode, ModelMode::Replay);
+        Ok(())
     }
 
     #[test]

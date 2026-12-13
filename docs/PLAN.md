@@ -77,7 +77,7 @@ flowchart LR
 
 ## Current focus
 
-- All 25 tasks of `campaign-agent-architecture` and issues #44 and #47 are merged or in review.
+- All 25 tasks of `campaign-agent-architecture` and issues #44, #47, #51 and #53 are merged.
 - Final run: 498 PASS, 2 WARN, 0 FAIL on the 500 scored cases; 37/37 PASS on the samples. The replay matches the live run byte for byte.
 - Next: the release PR `development` to `main`. After the session ends, the user builds `chat_transcript.zip` and uploads.
 
@@ -98,6 +98,8 @@ flowchart LR
 - 2026-12-13: Local vision models were too slow. gpt-6-luna built the media index for 140,136 input and 51,940 output tokens.
 - 2026-12-13: With gpt-6-luna, absolute meets/fails checks failed every ad in 8 placement cases. One comparative question per requirement splits the twin pairs.
 - 2026-12-13: The Decisions API confidence field varies between phrasings. The share of the ad probability is the steadier measure for a comparison.
+- 2026-12-13: The adversarial review found one real engine gap: fixed booking options (case_293, case_442) fell back to greedy. Its other checked disagreements were reviewer errors.
+- 2026-12-13: Compose `environment:` overrides `env_file:`, so a cloud `.env` reached the host Ollama until the base URLs fell back to the host values.
 - 2026-12-13: A full 500-case run costs about $0.32. Recordings make reruns free when the prompts do not change, so tune on the samples first.
 
 ## Done log
@@ -110,3 +112,5 @@ flowchart LR
 | 2026-12-13 | Engine, spec, cascade, store, media index, agent, evaluator, usage report, adversarial review, README, packaging (#27 to #43) |
 | 2026-12-13 | OpenAI endpoints with the Decisions API and the luna media index (#45, #46) |
 | 2026-12-13 | Placement comparison, standout citations, date check; final run 498/2/0 (#47) |
+| 2026-12-13 | Compose cloud base URLs (#52); fixed booking options and decision cache counts (#54) |
+| 2026-12-13 | Docstrings on every private function; rustdoc check in CI |

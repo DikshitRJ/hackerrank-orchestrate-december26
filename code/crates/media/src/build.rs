@@ -116,10 +116,12 @@ pub fn segment_bounds(dataset_dir: &Path) -> Result<BTreeMap<String, Vec<(u64, u
     Ok(out)
 }
 
+/// The brand folder of a media path such as `media/<brand>/file`.
 fn brand_dir(media_path: &str) -> &str {
     media_path.split('/').nth(1).unwrap_or("")
 }
 
+/// Joins a frame's selection reasons with commas, for storage.
 fn reasons_text(f: &FramePlan) -> String {
     f.reasons.iter().map(|r| r.as_str()).collect::<Vec<_>>().join(",")
 }

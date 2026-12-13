@@ -14,6 +14,7 @@ use ca_output::{
 use serde_json::Map;
 use serde_json::Value;
 
+/// Builds the output scope object for a scope ID.
 fn scope(id: &str) -> Scope {
     Scope {
         scope_id: id.to_owned(),
@@ -21,6 +22,7 @@ fn scope(id: &str) -> Scope {
     }
 }
 
+/// Maps an engine evidence status to the output status.
 fn status(s: Status) -> OutStatus {
     match s {
         Status::Confirmed => OutStatus::Confirmed,
@@ -113,6 +115,7 @@ pub fn metrics(f: &CaseFacts) -> Vec<DecisionMetric> {
         .collect()
 }
 
+/// Turns a snake_case metric name into a capitalized phrase, for example `refund_rate` into "Refund rate".
 fn human(metric: &str) -> String {
     let s = metric.replace('_', " ");
     let mut c = s.chars();
