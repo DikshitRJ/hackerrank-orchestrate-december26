@@ -245,7 +245,7 @@ pub fn samples(plan: &OutputRow, gold: &OutputRow, verdict: &mut Verdict) {
     if !metrics_match {
         verdict.warnings.push("sample metrics differ".into());
     }
-    if plan.comparisons != gold.comparisons {
+    if !same_comparisons(&plan.comparisons, &gold.comparisons) {
         verdict.warnings.push("sample comparisons differ".into());
     }
     let actual: BTreeSet<_> = plan.evidence_refs.iter().map(|r| &r.source_id).collect();
@@ -787,6 +787,44 @@ pub fn report(verdicts: &BTreeMap<String, Verdict>) -> String {
         ));
     }
     report
+}
+
+/// Compares comparisons by structure: the same analyzed tests with the same arms, the same number
+/// of proposed tests, and non-empty text. Free text (findings, decision rules, element labels) is
+/// written by the model and is not compared word for word.
+fn same_comparisons(plan: &[ca_output::Comparison], gold: &[ca_output::Comparison]) -> bool {
+    use ca_output::Comparison;
+    let analyzed = |cs: &[Comparison]| -> Vec<(String, Vec<String>)> {
+        let mut v: Vec<_> = cs
+            .iter()
+            .filter_map(|c| match c {
+                Comparison::Analyzed {
+                    comparison_id,
+                    design,
+                    ..
+                } => Some((comparison_id.clone(), design.arms.clone())),
+                Comparison::Proposed { .. } => None,
+            })
+            .collect();
+        v.sort();
+        v
+    };
+    let proposed = |cs: &[Comparison]| {
+        cs.iter()
+            .filter(|c| matches!(c, Comparison::Proposed { .. }))
+            .count()
+    };
+    let complete = plan.iter().all(|c| match c {
+        Comparison::Analyzed { finding, design, .. } => {
+            !finding.trim().is_empty() && !design.varied.is_empty()
+        }
+        Comparison::Proposed {
+            decision_rule,
+            design,
+            ..
+        } => !decision_rule.trim().is_empty() && design.arms.len() >= 2 && !design.varied.is_empty(),
+    });
+    complete && analyzed(plan) == analyzed(gold) && proposed(plan) == proposed(gold)
 }
 
 #[cfg(test)]
