@@ -9,11 +9,11 @@ flowchart LR
     DS[("dataset/: CSV, SQLite, briefs, media")] --> SEED["seed"]
     SEED --> PG[("Postgres: dataset, run, eval, cache")]
     MEDIA["dataset/media"] --> MI["build-media-index"]
-    MI --> VIS["Vision model: gemma4"]
+    MI --> VIS["Vision model: OpenAI-compatible (gpt-6-luna)"]
     MI --> IDX[("code/media_index/media_index.sqlite")]
     IDX --> SEED
     PG --> AG["campaign-agent"]
-    AG --> LAYA["Decision model: Laya /v1/systemone"]
+    AG --> LAYA["Decision model: OpenAI /v1/decisions or Laya /v1/systemone"]
     AG --> LLM["LLM: OpenAI-compatible /v1/chat/completions"]
     AG --> OUT[("output.csv")]
     AG --> PG
@@ -29,7 +29,7 @@ flowchart TD
     core["ca-core: config, errors, round2"]
     data["ca-data: loaders, CaseBundle, seed"]
     media["ca-media: SQLite media index, build-media-index"]
-    decide["ca-decide: systemone client"]
+    decide["ca-decide: decision model client"]
     spec["ca-spec: CaseSpec, rule parsers"]
     engine["ca-engine: evidence, solver, analyses"]
     store["ca-store: run/eval/cache schemas, replay"]
@@ -63,7 +63,7 @@ sequenceDiagram
     participant M as campaign-agent
     participant D as ca-data
     participant S as ca-spec
-    participant L as Laya
+    participant L as Decision model
     participant E as ca-engine
     participant W as LLM writer
     participant P as Postgres run schema
@@ -166,7 +166,7 @@ erDiagram
     media_assets {
         text media_path PK
         text sha256
-        text facts_json "from gemma4"
+        text facts_json "from the vision model"
     }
     media_frames {
         text media_path PK
@@ -272,7 +272,7 @@ flowchart TB
 | Numbers | Code computes; half-even rounding to 2 decimals |
 | Cutoff | Every dated record carries a visibility flag for `as_of` |
 | Secrets | Read from the environment; never logged, never in images or traces |
-| Tokens | Rules first, Laya next, LLM last; usage logged per call |
+| Tokens | Rules first, the decision model next, the LLM last; usage logged per call |
 
 ## Decisions
 

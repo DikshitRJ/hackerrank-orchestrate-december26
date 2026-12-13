@@ -79,8 +79,8 @@ All settings come from the environment or `.env`. A change of endpoint needs no 
 1. **Bundle.** Load the request, its brief, eligible scopes, deliveries, reports, limits, A/B tests and media descriptions, all visible at `as_of`.
 2. **Parse.** Rule parsers turn the request text into a `CaseSpec`: the solver mode, minimum outcomes, shared caps, signed values, cohort bounds, test pricing and creative requirements.
 3. **Evidence.** For each ad and scope, take the latest outcome and secondary reports dated on or before `as_of`. A pending or missing report makes the pair unfundable.
-4. **Constraints.** A creative requirement that the rules cannot settle goes to Laya as a yes or no question about the ad's copy and media descriptions. An answer below 0.85 confidence goes to the LLM. An LLM exclusion must quote the request and name a known ad.
-5. **Solve.** Sort the fundable pairs by the primary metric, then fund them in order up to the ad limit, the scope room, the shared cap and the remaining budget. Rounding is half to even at cents. Two other modes cover "one block at the limit" and "the best full-budget alternative".
+4. **Constraints.** A creative requirement that the rules cannot settle goes to the decision model as a question about the ad's copy and media descriptions. An answer below 0.85 confidence goes to the LLM. When no ad is shown to meet it, one comparison question asks which ad matches best. An LLM exclusion must quote the request and name a known ad.
+5. **Solve.** Sort the fundable pairs by the primary metric, then fund them in order up to the ad limit, the scope room, the shared cap and the remaining budget. Rounding is half to even at cents. Other modes cover "one block at the limit", "the best full-budget alternative" and fixed booking options, which are bought whole in the best legal combination.
 6. **Comparisons.** Pool the arms of each completed A/B test and state the lift. When the client needs more evidence, propose a test and check its cost, its delivery days and its result date against the request.
 7. **Narrative.** The LLM writes the rationale and creative notes from a fact pack. Code rejects a draft that has a number or record ID that is not in the pack. After one retry, the agent uses the template text.
 8. **Output.** Build the row, check it against the output contract, and write the trace.
@@ -93,7 +93,7 @@ All settings come from the environment or `.env`. A change of endpoint needs no 
 | `data` | Loads the dataset from SQLite or Postgres. `seed` copies SQLite into Postgres |
 | `spec` | Rule parsers from request text to `CaseSpec` |
 | `engine` | Evidence resolution, the solvers, A/B analysis |
-| `decide` | Laya client with calibration and a response cache |
+| `decide` | Decision model client (OpenAI Decisions API or Laya) with calibration and a response cache |
 | `media` | `build-media-index`: describes each image and video frame once |
 | `output` | The output contract types, the CSV writer and the contract check |
 | `store` | Postgres run log: runs, cases, decisions, model calls, eval results |

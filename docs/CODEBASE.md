@@ -6,8 +6,8 @@
 |---|---|
 | Language | Rust 1.99, edition 2024 |
 | LLM framework | rig 0.47.2, OpenAI-compatible Chat Completions |
-| Decision model | Laya through `POST /v1/systemone` |
-| Vision model | gemma4 through Ollama |
+| Decision model | OpenAI Decisions API (`/v1/decisions`, gpt-6-luna in the submission run) or Laya (`/v1/systemone`) |
+| Vision model | Any OpenAI-compatible vision model; the committed media index used gpt-6-luna |
 | Database | Postgres 18 (sqlx 0.9), SQLite fallback (rusqlite 0.43) |
 | Runtime | tokio, Docker Compose |
 | CI | GitHub Actions, two phases |
@@ -21,7 +21,7 @@
 | `code/crates/<name>/` | One crate per concern (table below) |
 | `code/docker/` | Dockerfile, Postgres init script |
 | `code/evaluation/` | Generated `evaluation.md` and `usage_report.md` |
-| `code/media_index/` | `media_index.sqlite`: gemma4 facts per image and video frame, committed |
+| `code/media_index/` | `media_index.sqlite`: vision-model facts per image and video frame, committed |
 | `code/traces/` | Per-case traces of a run (ignored by git, shipped in `code.zip`) |
 | `docs/` | This documentation |
 | `openspec/` | Specs and changes |
@@ -84,7 +84,7 @@ Run them from the repository root, so the default paths (`dataset/`, `output.csv
 | Visible | `reported_on <= as_of` |
 | Limit in force | Latest ad limit reported and effective by `as_of` |
 | Pair | One ad in one eligible scope |
-| Tier | Who decided an item: rule, Laya or LLM |
+| Tier | Who decided an item: rule, decision model or LLM |
 | Replay | Run that reads model answers from the cache only |
 
 ## File index
