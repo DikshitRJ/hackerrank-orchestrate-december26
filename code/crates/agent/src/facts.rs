@@ -149,6 +149,7 @@ impl CaseFacts {
                     "end_ms": s.end_ms, "retention_pct": r(s.retention_pct), "cta_rate_pct": r(s.cta_rate_pct)})
             })
             .collect();
+        let other_deliveries = self.other_deliveries();
         json!({
             "request": {"case_id": q.case_id, "question": q.question, "as_of": q.as_of, "decision_deadline": q.decision_deadline,
                 "budget_usd": q.budget_usd, "objective": objective_name(q.objective), "success_event": q.success_event,
@@ -167,6 +168,43 @@ impl CaseFacts {
             "proposed_test_terms": self.test,
             "video_segments": segments,
             "ads": ads,
+            "other_deliveries": other_deliveries,
         })
+    }
+
+    /// Visible deliveries that no fundable pair uses: ineligible case scopes and peer ads.
+    ///
+    /// The writer may cite one when the request points at it (for example "the 30 Chicago
+    /// requests" or "the peer creative"). At most eight, most outcomes first.
+    fn other_deliveries(&self) -> Vec<Value> {
+        let b = &self.bundle;
+        let used: Vec<&String> = self.pairs.iter().flat_map(|p| p.delivery_ids.iter()).collect();
+        let mut rows: Vec<(i64, Value)> = b
+            .deliveries
+            .iter()
+            .filter(|d| !used.contains(&&d.delivery_id))
+            .filter(|d| d.delivery_date.as_deref().is_none_or(|x| x <= b.request.as_of.as_str()))
+            .map(|d| {
+                let scope = b.scopes.iter().chain(b.reference_scopes.iter()).find(|s| s.scope_id == d.scope_id);
+                let report = b
+                    .outcomes
+                    .iter()
+                    .filter(|o| o.visible && o.row.delivery_id == d.delivery_id && o.row.stage == "outcome")
+                    .filter(|o| o.row.event == b.request.success_event)
+                    .max_by(|x, y| x.row.reported_on.cmp(&y.row.reported_on));
+                let count = report.and_then(|o| o.row.count);
+                let source = b.ad(&d.ad_id).map(|a| a.ad_source.clone());
+                (
+                    count.unwrap_or(-1),
+                    json!({"delivery_id": d.delivery_id, "ad_id": d.ad_id, "ad_source": source,
+                        "scope_id": d.scope_id, "eligible": scope.map(|s| s.eligible),
+                        "region": scope.and_then(|s| s.region.clone()), "audience": scope.and_then(|s| s.audience.clone()),
+                        "date": d.delivery_date, "spend_usd": round2(d.spend_usd), "impressions": d.impressions,
+                        "clicks": d.clicks, "outcomes": count, "outcome_report": report.map(|o| o.row.report_id.clone())}),
+                )
+            })
+            .collect();
+        rows.sort_by_key(|x| std::cmp::Reverse(x.0));
+        rows.into_iter().take(8).map(|(_, v)| v).collect()
     }
 }

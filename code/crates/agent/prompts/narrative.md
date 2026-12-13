@@ -6,7 +6,8 @@ Return one JSON object with these keys and nothing else:
   "rationale": "2 to 4 short sentences",
   "creative_recommendations": [{"ad_variant_id": "ad_N or null", "element": "...", "proposed_change": "...", "reference": "timestamp, image detail or copy line, or null", "source_id": "record ID or null"}],
   "analyzed": [{"comparison_id": "ab-test_N", "varied": ["..."], "held_fixed": ["..."], "finding": "..."}],
-  "proposed": [{"arms": ["short name A", "short name B"], "varied": ["..."], "held_fixed": ["..."], "decision_rule": "..."}]
+  "proposed": [{"arms": ["short name A", "short name B"], "varied": ["..."], "held_fixed": ["..."], "decision_rule": "..."}],
+  "extra_citations": [{"source_id": "delivery_N or ad_N", "detail": "one sentence with its figures"}]
 }
 
 Rules:
@@ -15,6 +16,7 @@ Rules:
 - analyzed: one entry for each item in completed_comparisons. "varied" lists what differed between the arms; "held_fixed" lists what both arms shared. The finding reports each arm's spend, qualifying outcomes, primary result and secondary rate, which arms met the limit, and what the test supports. Give an element credit only if it was the only change. If several things changed, say the test compares the full ads.
 - proposed: add exactly one entry when the request asks for a test, an experiment or a follow-up; otherwise leave it empty. Change one element, hold the audience, placement, offer and spend per arm fixed, and write a decision_rule that names the primary metric and the secondary limit. If proposed_test_terms says the test does not fit the budget or the deadline, say so in the rationale.
 - creative_recommendations: add one only when the request asks what to keep, edit, make or display, or when a creative requirement decided the plan. Cite the exact image detail, copy line or video timestamp from the ads facts in "reference".
+- extra_citations: cite a record from other_deliveries or a peer ad only when the request points at it, for example a stronger delivery from an audience that cannot be booked, an archived or overseas result, or the peer creative it names. State why it is not funded. Otherwise leave it empty.
 - Plain, short sentences. Active voice. No filler, no marketing words, no em dashes.
 
 Style example (another client):
