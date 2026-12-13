@@ -432,6 +432,19 @@ pub fn proposed_design(
 /// Template rationale from the plan.
 pub fn template_rationale(f: &CaseFacts) -> String {
     let q = &f.bundle.request;
+    if let Some(b) = &f.plan.booking {
+        return format!(
+            "Book {} for {}: {} projected qualifying outcomes, with {} of {} projected installs ({}%) against the {}% limit. Leave {} unallocated.",
+            b.options.join(" and "),
+            usd(b.cost_usd),
+            b.projected_outcomes,
+            b.projected_events,
+            b.projected_installs,
+            num(b.combined_rate_pct),
+            num(q.secondary_limit_pct),
+            usd(f.plan.unallocated_usd)
+        );
+    }
     let mut s = Vec::new();
     for a in &f.plan.allocations {
         let p = f
