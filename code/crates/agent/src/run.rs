@@ -43,11 +43,18 @@ pub async fn plan_case(ds: &Dataset, req: &Request, models: &Models) -> CaseResu
     let bundle = CaseBundle::build(ds, req);
     let mut spec = ca_spec::parse::parse(&bundle);
     let first = analyze(bundle.clone(), spec.clone());
-    let (mut calls, cascade) = if models.llm.is_some() || models.laya.is_some() {
+    // Leftover sentences first: the cascade then sees any extracted cap or count.
+    let (extract_calls, extracted) = match &models.llm {
+        Some(llm) => crate::extract::extract(&first, &mut spec, llm).await,
+        None => (Vec::new(), Vec::new()),
+    };
+    let (mut calls, mut cascade) = if models.llm.is_some() || models.laya.is_some() {
         constraints::resolve(&first, &mut spec, models.laya.as_ref(), models.llm.as_ref()).await
     } else {
         (Vec::new(), CascadeLog::default())
     };
+    calls.splice(0..0, extract_calls);
+    cascade.decisions.splice(0..0, extracted);
     let facts: CaseFacts = if spec == first.spec {
         first
     } else {
