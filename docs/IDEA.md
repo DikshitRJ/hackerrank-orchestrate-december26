@@ -150,4 +150,4 @@ erDiagram
 
 ## Related
 
-[ARCHITECTURE.md](ARCHITECTURE.md), [PLAN.md](PLAN.md), [ADR 0003](adr/0003-generator-emulation-and-decision-cascade.md), OpenSpec change `openspec/changes/campaign-agent-architecture/`.
+[ARCHITECTURE.md](ARCHITECTURE.md), [PLAN.md](PLAN.md), [ADR 0003](adr/0003-generator-emulation-and-decision-cascade.md), OpenSpec change `openspec/changes/archive/2026-12-13-campaign-agent-architecture/`.

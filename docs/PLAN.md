@@ -8,7 +8,7 @@
 
 ## Milestones
 
-OpenSpec change: `openspec/changes/campaign-agent-architecture/`. Tracking issue #25. Numbers below are GitHub issues.
+OpenSpec change: `openspec/changes/archive/2026-12-13-campaign-agent-architecture/`. Tracking issue #25. Numbers below are GitHub issues.
 
 ```mermaid
 gantt

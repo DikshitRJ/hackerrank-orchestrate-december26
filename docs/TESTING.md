@@ -35,7 +35,7 @@ Start Postgres first for the database tests: `docker compose up -d --wait postgr
 
 ## Scenario map
 
-Spec deltas: `openspec/changes/campaign-agent-architecture/specs/`.
+Specs: `openspec/specs/` (from the archived change `openspec/changes/archive/2026-12-13-campaign-agent-architecture/`).
 
 | Capability | Scenario | Test |
 |---|---|---|
