@@ -21,7 +21,8 @@ rsync -a \
   --exclude '.env' --exclude '.env.*' --include '.env.example' \
   code docs openspec AGENTS.md docker-compose.yml "$stage/"
 # The solution README sits at the archive root.
-cp code/README.md "$stage/README.md"
+# Its links point at ../docs/ from code/; at the archive root they point at docs/.
+sed 's#](\.\./docs/#](docs/#g' code/README.md > "$stage/README.md"
 # SUBMISSION.md expects the reports under evaluation/ at the archive root.
 mkdir -p "$stage/evaluation"
 cp code/evaluation/evaluation.md code/evaluation/usage_report.md "$stage/evaluation/"

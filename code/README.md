@@ -8,10 +8,10 @@ The agent writes one budget plan per request in `dataset/marketing_requests.csv`
 |---|---|
 | `code/crates/` | The Rust workspace (see the crate table below) |
 | `code/crates/agent/prompts/` | The system prompts of the LLM steps |
-| `code/media_index/media_index.sqlite` | One description per image and per video frame, made once by the local vision models |
+| `code/media_index/media_index.sqlite` | One description per image and per video frame, made once by the vision model (gpt-6-luna) |
 | `code/recordings/` | Every recorded model reply (`llm/`, `decide/`). Replay runs read only these |
 | `code/traces/` | One JSON trace per scored case, and `usage.json` |
-| `code/evaluation/` (also `evaluation/`) | `evaluation.md` (one verdict per case) and `usage_report.md` (tokens and cost) |
+| `code/evaluation/` (also `evaluation/`) | `evaluation.md` (one verdict per case), `usage_report.md` (tokens and cost) and `adversarial_review.md` (an independent LLM solver on a sample of cases) |
 | `docker-compose.yml`, `code/docker/` | Postgres, the seed job, the agent, the evaluator |
 | `.env.example` | The configuration template. Copy it to `.env` |
 | `docs/`, `openspec/` | Architecture, decisions (ADRs), test plan and the specs the code implements |
@@ -26,7 +26,13 @@ The supplied dataset is not in the archive. Put the kickoff `dataset/` folder at
 
 ## Reproduce `output.csv` without any model call
 
-The recordings hold every reply of the submitted run. Replay reads them and makes no network call. A missing recording stops the run.
+The recordings hold every reply of the submitted run. Replay reads them and makes no network call. A missing recording stops the run. This one command regenerates `output.csv` from the kickoff inputs:
+
+```sh
+cargo run --release --manifest-path code/Cargo.toml -p ca-agent --bin campaign-agent -- --replay --files
+```
+
+The full pipeline (plans, then the evaluation, then the usage report):
 
 ```sh
 cargo run --release --manifest-path code/Cargo.toml -p ca-agent --bin campaign-agent -- --replay --files
@@ -100,6 +106,32 @@ All settings come from the environment or `.env`. A change of endpoint needs no 
 | `agent` | `campaign-agent` and `usage-report` |
 | `eval` | `evaluate`: recomputes the evidence with direct SQL and gives PASS, WARN or FAIL per case |
 
+## How the solution uses comparison results
+
+- `ca-engine` (`ab.rs`) builds each completed A/B comparison visible at `as_of`. It pools the deliveries of each arm with the same evidence rules as the allocation pairs.
+- For each comparison it records whether the arms were randomized and spent the same amount, what changed and what was held fixed, the winner on the primary metric, the outcome lift and whether the winner meets the secondary limit.
+- A pending or unconfirmed arm settles nothing. The engine then reports no winner.
+- The writer gets these figures in the fact pack, with the randomized and equal-spend flags. Each analyzed comparison in the output states each arm's spend, outcomes and metric, and names what the test varied and held fixed. Code checks every number against the pack. The evidence citation of a comparison says whether it was randomized.
+- The comparisons drive the creative recommendations. For a confounded past test, the agent recommends a version that changes only the element the client asks about.
+- Allocations come from each ad's own delivery evidence, not from a comparison's winner. A comparison never moves money by itself.
+- When the request asks for or prices a new test, `assess_test` computes its cost and compares it with the funds left after the rollout. It also checks the recipients per arm, the delivery days and the result date against the deadline. The proposed test in the output carries `fits_budget` and `fits_deadline` from these checks.
+
+## How the evaluator reviews decisions
+
+`evaluate` reads `output.csv`, recomputes every fact from the dataset with direct SQL, and writes one verdict per scored case to `evaluation/evaluation.md`:
+
+- Evidence: every cited record exists, belongs to the campaign and is dated on or before `as_of`. Every funded ad is in the campaign.
+- Reasoning: each metric row is recomputed from the reports in force at `as_of`, with its state (confirmed, pending, unavailable). Each analyzed comparison must name recorded arms. A proposed test budget must equal the funds left.
+- Decision:
+  - The allocations and the unallocated budget reconcile to the budget.
+  - Each funded pair is in an eligible case scope, within the scope cap, the ad limit in force and any full block quote, and has qualifying metrics.
+  - The request's count requirement and dated shared caps hold.
+- Warnings: a twin request that differs only by one fact must change the plan when that fact should change it. The case trace must hold every stage.
+
+A finding in Evidence, Reasoning or Decision makes the case FAIL. A warning alone makes it WARN. A passing line states what each group confirmed, with counts.
+
+With `--samples`, the evaluator compares each sample plan with the published worked plan instead: allocations, unallocated budget, metrics and comparisons. `adversarial_review.md` lets an LLM solve a sample of scored cases from the raw records and compares its plan with ours. Its disagreements are leads for review, not verdicts.
+
 ## Tests
 
 ```sh
@@ -114,7 +146,9 @@ The engine tests reproduce all 37 sample allocations. The agent tests run the sa
 ## Determinism and cost
 
 - Rules make every allocation. A model can only remove a pair that breaks a stated creative requirement.
-- Model calls use temperature 0 and a fixed seed. The recordings remove what variance is left.
+- Model calls use temperature 0 and a fixed seed. A live run can still word the rationales differently, and the decision model's confidence varies with phrasing. That can flip a creative check near the 0.85 threshold. The recordings remove this variance, so a replay is byte-identical.
+- A live run from an empty cache costs about $0.32 at $0.10 per million input and $0.50 per million output tokens (gpt-6-luna, set in `MODEL_PRICES_JSON`). The media index cost $0.06 once. A replay costs nothing.
+- A changed prompt or fact pack misses the recordings and calls the model again. Replay mode stops on a miss instead.
 - The media index is built once. A plan run makes no vision calls.
 - `code/evaluation/usage_report.md` lists the calls, tokens and estimated cost per model, and the one-time cost of the media index.
 
