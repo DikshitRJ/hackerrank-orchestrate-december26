@@ -56,6 +56,26 @@ pub struct Plan {
     pub skips: Vec<Skip>,
     /// Options compared by the block or reservation modes.
     pub projections: Vec<Projection>,
+    /// The booked combination, for the fixed-options mode.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub booking: Option<BookingChoice>,
+}
+
+/// The combination of fixed booking options the plan books, with its combined projections.
+#[derive(Debug, Clone, PartialEq, Serialize, Default)]
+pub struct BookingChoice {
+    /// Names of the booked options.
+    pub options: Vec<String>,
+    /// Total price.
+    pub cost_usd: f64,
+    /// Total projected qualifying outcomes.
+    pub projected_outcomes: i64,
+    /// Combined projected secondary events (for example uninstalls).
+    pub projected_events: i64,
+    /// Combined projected installs.
+    pub projected_installs: i64,
+    /// Combined secondary rate in percent, rounded to cents.
+    pub combined_rate_pct: f64,
 }
 
 /// Efficiency key: lower is better.
@@ -406,7 +426,22 @@ fn fixed_options(b: &CaseBundle, spec: &CaseSpec, pairs: &[PairEvidence], budget
         }
     }
     let mut left = budget;
-    if let Some((pick, _, _)) = best {
+    if let Some((pick, n, cost)) = best {
+        let legs = || pick.iter().flat_map(|i| &opts[*i].legs);
+        let events: i64 = legs().filter_map(|l| l.events).sum();
+        let installs: i64 = legs().filter_map(|l| l.installs).sum();
+        plan.booking = Some(BookingChoice {
+            options: pick.iter().map(|i| opts[*i].name.clone()).collect(),
+            cost_usd: round2(cost),
+            projected_outcomes: n,
+            projected_events: events,
+            projected_installs: installs,
+            combined_rate_pct: if installs > 0 {
+                round2(events as f64 * 100.0 / installs as f64)
+            } else {
+                0.0
+            },
+        });
         for leg in pick.iter().flat_map(|i| &opts[*i].legs) {
             let scope_id = scope_of(&leg.region).unwrap_or_default();
             plan.projections.push(Projection {

@@ -150,7 +150,7 @@ impl CaseFacts {
             })
             .collect();
         let other_deliveries = self.other_deliveries();
-        json!({
+        let mut pack = json!({
             "request": {"case_id": q.case_id, "question": q.question, "as_of": q.as_of, "decision_deadline": q.decision_deadline,
                 "budget_usd": q.budget_usd, "objective": objective_name(q.objective), "success_event": q.success_event,
                 "outcome_value_usd": q.outcome_value_usd, "incentive_cost_usd": q.incentive_cost_usd,
@@ -169,7 +169,12 @@ impl CaseFacts {
             "video_segments": segments,
             "ads": ads,
             "other_deliveries": other_deliveries,
-        })
+        });
+        // Only fixed-options plans carry a booking; other packs (and their recordings) stay as they were.
+        if let Some(booking) = &self.plan.booking {
+            pack["plan"]["booked_combination"] = json!(booking);
+        }
+        pack
     }
 
     /// Visible deliveries that no fundable pair uses: ineligible case scopes and peer ads.

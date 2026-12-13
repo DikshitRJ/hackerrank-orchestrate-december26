@@ -123,6 +123,16 @@ fn fixed_options_book_the_best_legal_combination() {
     let p = parsed("case_293");
     assert_eq!(allocs(&p), vec![("ad_13", 60.0), ("ad_12", 60.0)]);
     assert_eq!(p.unallocated_usd, 0.0);
+    let booked = p.booking.as_ref().expect("booking");
+    assert_eq!(
+        (
+            booked.projected_outcomes,
+            booked.projected_events,
+            booked.projected_installs,
+            booked.combined_rate_pct
+        ),
+        (20, 4, 40, 10.0)
+    );
     // The 12% market cap rules out Seattle alone (3 of 20), so the bundle wins with 17 orders.
     let p = parsed("case_442");
     assert_eq!(allocs(&p), vec![("ad_13", 42.0), ("ad_12", 58.0)]);
