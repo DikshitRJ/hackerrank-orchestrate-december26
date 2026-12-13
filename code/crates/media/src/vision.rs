@@ -63,6 +63,7 @@ pub struct OpenAiVision {
     endpoint: Endpoint,
     http: reqwest::Client,
     think: bool,
+    params: serde_json::Map<String, Value>,
 }
 
 impl OpenAiVision {
@@ -81,6 +82,7 @@ impl OpenAiVision {
             endpoint,
             http,
             think: false,
+            params: env_params()?,
         })
     }
 
@@ -104,6 +106,14 @@ impl OpenAiVision {
         });
         if !self.think {
             body["reasoning_effort"] = json!("none");
+        }
+        // MEDIA_PARAMS_JSON overrides request fields; a null value removes one.
+        for (k, v) in &self.params {
+            if v.is_null() {
+                body.as_object_mut().map(|o| o.remove(k));
+            } else {
+                body[k] = v.clone();
+            }
         }
         let url = format!(
             "{}/chat/completions",
@@ -129,6 +139,23 @@ impl OpenAiVision {
             input_tokens: reply["usage"]["prompt_tokens"].as_u64().unwrap_or(0),
             output_tokens: reply["usage"]["completion_tokens"].as_u64().unwrap_or(0),
         })
+    }
+}
+
+/// Reads `MEDIA_PARAMS_JSON`: extra or replaced request fields, for example
+/// `{"reasoning_effort": null}` for a model that does not take that field.
+///
+/// # Errors
+/// [`MediaError::Vision`] when the variable is set but is not a JSON object.
+fn env_params() -> Result<serde_json::Map<String, Value>> {
+    match std::env::var("MEDIA_PARAMS_JSON") {
+        Ok(s) if !s.trim().is_empty() => match serde_json::from_str::<Value>(&s) {
+            Ok(Value::Object(m)) => Ok(m),
+            _ => Err(MediaError::Vision(
+                "MEDIA_PARAMS_JSON is not a JSON object".into(),
+            )),
+        },
+        _ => Ok(serde_json::Map::new()),
     }
 }
 
