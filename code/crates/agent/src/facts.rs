@@ -176,7 +176,7 @@ impl CaseFacts {
     ///
     /// The writer may cite one when the request points at it (for example "the 30 Chicago
     /// requests" or "the peer creative"). At most eight, most outcomes first.
-    fn other_deliveries(&self) -> Vec<Value> {
+    pub(crate) fn other_deliveries(&self) -> Vec<Value> {
         let b = &self.bundle;
         let used: Vec<&String> = self.pairs.iter().flat_map(|p| p.delivery_ids.iter()).collect();
         let mut rows: Vec<(i64, Value)> = b
