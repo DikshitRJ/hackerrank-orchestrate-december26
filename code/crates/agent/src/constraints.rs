@@ -98,6 +98,9 @@ struct Proposal {
     ad_id: String,
     #[serde(default)]
     scope_id: Option<String>,
+    /// Must be `true`: the quoted words forbid funding this pair. Other entries are ignored.
+    #[serde(default)]
+    forbids: bool,
     quote: String,
     reason: String,
 }
@@ -164,8 +167,8 @@ pub async fn resolve(
             match client.decide(&state, &qs).await {
                 Ok(resp) => {
                     calls.push(ModelCall {
-                        provider: "systemone".into(),
-                        model: "laya".into(),
+                        provider: client.provider().into(),
+                        model: client.model().into(),
                         purpose: "requirement_check".into(),
                         request_hash: String::new(),
                         input_tokens: resp.usage.as_ref().map_or(0, |u| u.input_tokens),
@@ -271,7 +274,7 @@ pub async fn resolve(
                                     .filter_map(|v| v.row.reason.clone()),
                             )
                             .collect();
-                        for p in rv.exclusions {
+                        for p in rv.exclusions.into_iter().filter(|p| p.forbids) {
                             let quoted =
                                 p.quote.len() >= 12 && sources.iter().any(|s| s.contains(p.quote.trim()));
                             let known = f.pairs.iter().any(|x| {

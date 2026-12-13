@@ -30,7 +30,8 @@ fn status(s: Status) -> OutStatus {
     }
 }
 
-fn eref(source_id: &str, detail: String) -> EvidenceRef {
+/// Builds one evidence reference.
+pub fn eref(source_id: &str, detail: String) -> EvidenceRef {
     EvidenceRef {
         source_id: source_id.to_owned(),
         detail,

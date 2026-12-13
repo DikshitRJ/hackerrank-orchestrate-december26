@@ -136,7 +136,8 @@ async fn main() -> Result<()> {
         .unwrap_or_else(|| serde_json::json!({"seed": 7}));
     let models = Models {
         llm: (!args.no_llm).then(|| Llm::new(&cfg.llm, cfg.mode, args.cache.clone(), params)),
-        laya: if args.no_laya {
+        // DECISION_MODEL=none: no systemone endpoint (for example OpenAI only); the LLM decides.
+        laya: if args.no_laya || cfg.decision.model.eq_ignore_ascii_case("none") {
             None
         } else {
             Some(

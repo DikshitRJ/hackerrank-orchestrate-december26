@@ -68,7 +68,15 @@ pub async fn plan_case(ds: &Dataset, req: &Request, models: &Models) -> CaseResu
         decision_metrics: row::metrics(&facts),
         creative_recommendations: narrative.recommendations.clone(),
         comparisons: narrative.comparisons.clone(),
-        evidence_refs: row::evidence_refs(&facts),
+        evidence_refs: {
+            let mut refs = row::evidence_refs(&facts);
+            for r in &narrative.extra_refs {
+                if !refs.iter().any(|x| x.source_id == r.source_id) {
+                    refs.push(r.clone());
+                }
+            }
+            refs
+        },
         rationale: narrative.rationale.clone(),
     };
     let trace = json!({

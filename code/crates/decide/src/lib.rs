@@ -18,6 +18,7 @@
 mod cache;
 mod calibrate;
 mod client;
+pub mod openai;
 
 pub use cache::{DecisionCache, MemoryCache, NoCache, cache_key};
 pub use calibrate::{Item, Report, calibrate, recommend_threshold};

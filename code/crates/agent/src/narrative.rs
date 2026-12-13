@@ -21,6 +21,14 @@ struct Draft {
     analyzed: Vec<DraftAnalyzed>,
     #[serde(default)]
     proposed: Vec<DraftProposed>,
+    #[serde(default)]
+    extra_citations: Vec<DraftCitation>,
+}
+
+#[derive(Debug, Deserialize)]
+struct DraftCitation {
+    source_id: String,
+    detail: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -61,6 +69,8 @@ pub struct Narrative {
     pub recommendations: Vec<CreativeRecommendation>,
     /// Completed and proposed comparisons.
     pub comparisons: Vec<Comparison>,
+    /// Extra evidence records the request points at (validated IDs from the fact pack).
+    pub extra_refs: Vec<ca_output::EvidenceRef>,
     /// `llm` or `template`.
     pub source: String,
     /// Validation problems of rejected drafts.
@@ -91,7 +101,19 @@ pub fn wants_test(f: &CaseFacts) -> bool {
     ]
     .iter()
     .any(|k| q.contains(k))
+        || PROPOSAL
+            .iter()
+            .any(|p| regex::Regex::new(p).is_ok_and(|re| q.split('.').any(|sentence| re.is_match(sentence))))
 }
+
+/// Sentence patterns that ask for a new test without the fixed phrases above,
+/// for example "propose a single opening-shot test" or "a testable sentence".
+const PROPOSAL: &[&str] = &[
+    r"propose.*\btest",
+    r"future test",
+    r"testable",
+    r"recommend.*\btest",
+];
 
 /// Builds the template narrative.
 pub fn template(f: &CaseFacts) -> Narrative {
@@ -99,6 +121,7 @@ pub fn template(f: &CaseFacts) -> Narrative {
         rationale: row::template_rationale(f),
         recommendations: Vec::new(),
         comparisons: row::template_comparisons(f, wants_test(f)),
+        extra_refs: Vec::new(),
         source: "template".into(),
         rejected: Vec::new(),
     }
@@ -170,6 +193,12 @@ fn check(f: &CaseFacts, a: &Allowed, d: &Draft, need_test: bool) -> Vec<String> 
             e.push(format!("proposed[{i}]: needs two arms"));
         }
     }
+    for (i, c) in d.extra_citations.iter().enumerate() {
+        if !a.knows(&c.source_id) {
+            e.push(format!("extra_citations[{i}]: unknown record {}", c.source_id));
+        }
+        e.extend(a.check(&format!("extra_citations[{i}].detail"), &c.detail));
+    }
     if need_test && d.proposed.is_empty() {
         e.push("the request asks for a test: add one proposed comparison".into());
     }
@@ -236,10 +265,17 @@ fn assemble(f: &CaseFacts, d: Draft) -> Narrative {
             }
         })
         .collect();
+    let extra_refs = d
+        .extra_citations
+        .into_iter()
+        .take(3)
+        .map(|c| row::eref(&c.source_id, c.detail))
+        .collect();
     Narrative {
         rationale: d.rationale,
         recommendations,
         comparisons,
+        extra_refs,
         source: "llm".into(),
         rejected: Vec::new(),
     }
