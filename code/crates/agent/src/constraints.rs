@@ -34,7 +34,33 @@ static RESTRICTS: std::sync::LazyLock<Option<regex::Regex>> = std::sync::LazyLoc
 /// # Returns
 /// True when the sentence has a restricting word.
 fn restricts(quote: &str) -> bool {
-    RESTRICTS.as_ref().is_some_and(|r| r.is_match(quote))
+    RESTRICTS.as_ref().is_some_and(|r| r.is_match(quote)) && !count_rule(quote)
+}
+
+/// A count of one with no negation: "can reserve only one", "must reserve one workspace
+/// creative". The sentence limits how many pairs get money, not which, and the engine's modes
+/// hold that limit.
+static COUNT_ONE: std::sync::LazyLock<Option<regex::Regex>> =
+    std::sync::LazyLock::new(|| regex::Regex::new(r"(?i)\b(?:one|a single)\b").ok());
+/// Words that make a sentence forbid something whatever its counts.
+static NEGATES: std::sync::LazyLock<Option<regex::Regex>> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r"(?i)\b(?:not|no|never|except|excluding|without|avoid|exclude|don't|cannot|can't)\b")
+        .ok()
+});
+
+/// Tells whether a quote only limits a count to one, so that it forbids no particular pair.
+///
+/// The LLM reviewer read "Seattle has two fixed Starbucks pickup bookings and can reserve only
+/// one." as excluding both bookings, and case_477 then funded nothing.
+///
+/// # Arguments
+/// * `quote` - the sentence an exclusion quotes.
+///
+/// # Returns
+/// True when the quote names a count of one and has no negating word.
+fn count_rule(quote: &str) -> bool {
+    COUNT_ONE.as_ref().is_some_and(|r| r.is_match(quote))
+        && !NEGATES.as_ref().is_some_and(|r| r.is_match(quote))
 }
 
 /// System prompt of the constraint reviewer.
@@ -627,11 +653,13 @@ mod restriction_tests {
             "Stripe must commit today’s budget for the US Eastern Payment Link rollout."
         ));
         assert!(restricts("Do not book the video ad in Boston."));
-        assert!(restricts(
+        assert!(!restricts(
             "The Northeast Lovable account must reserve one workspace creative."
         ));
-        assert!(restricts(
+        assert!(!restricts(
             "Seattle has two fixed Starbucks pickup bookings and can reserve only one."
         ));
+        assert!(restricts("Only the London ad may run this week."));
+        assert!(restricts("Do not book more than one Boston ad."));
     }
 }
